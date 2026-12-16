@@ -1,0 +1,130 @@
+---
+import ArchwayLayout from '../../layouts/ArchwayLayout.astro';
+
+// Hannah's HubSpot meetings link (same calendar as the SNA webinar page).
+const MEETING_URL = 'https://meetings-na2.hubspot.com/hannah-ruben/website-forms-discovery-call?embed=true';
+---
+
+<ArchwayLayout
+  title="Book Your 2027 Marketing Call With Hannah Ruben | Archway"
+  description="Book a call with Hannah Ruben, who leads digital marketing at Archway, to go through your 2027 marketing checklist answers and decide what to fix first."
+  ctaText="Pick a Time"
+  ctaHref="#calendar"
+>
+  <section class="book-hero">
+    <div class="book-hero-inner">
+      <p class="kicker">2027 Marketing Checklist &middot; Next Step</p>
+      <h1>Go through your answers with <span class="hl">Hannah.</span></h1>
+      <p class="hero-sub">Pick a time below. Hannah has your checklist answers, so the call starts with your agency, not a sales pitch.</p>
+      <p class="hero-note">Archway works exclusively with independent insurance agencies on IT and cybersecurity, AI, and digital marketing.</p>
+    </div>
+  </section>
+
+  <section class="book-main" id="calendar">
+    <div class="book-grid">
+      <aside class="book-side">
+        <div class="person">
+          <img src="/images/hannah-ruben.jpg" alt="Hannah Ruben, digital marketing at Archway" width="96" height="96" />
+          <div>
+            <p class="person-name">Hannah Ruben</p>
+            <p class="person-title">Digital Marketing, Archway</p>
+          </div>
+        </div>
+        <h2>What you will cover</h2>
+        <ul class="cover-list">
+          <li><strong>Your biggest gaps.</strong> The answers that matter most for an agency your size, and the ones you can safely leave for later.</li>
+          <li><strong>Your not sure answers.</strong> Hannah can check most of them, from your Google Business Profile to what AI tools say about your agency.</li>
+          <li><strong>A starting order for 2027.</strong> What to fix first, what it involves, and what you can do in house.</li>
+        </ul>
+        <p class="side-note">No obligation. If the answer is that your marketing is in good shape, Hannah will tell you that.</p>
+      </aside>
+
+      <div class="calendar-card">
+        <div class="meetings-iframe-container" data-base={MEETING_URL}></div>
+        <noscript><p class="fallback">Turn on JavaScript to see the calendar, or <a href={MEETING_URL.replace('?embed=true', '')}>book with Hannah on HubSpot</a>.</p></noscript>
+      </div>
+    </div>
+  </section>
+</ArchwayLayout>
+
+<script is:inline>
+  (function () {
+    // Prefill the calendar with the name and email from the checklist form,
+    // passed in this browser tab only (sessionStorage), never in the page URL.
+    var box = document.querySelector('.meetings-iframe-container');
+    var src = box.getAttribute('data-base');
+    try {
+      var d = JSON.parse(sessionStorage.getItem('archway2027Checklist') || 'null');
+      if (d) {
+        ['firstname', 'lastname', 'email'].forEach(function (k) {
+          if (d[k]) src += '&' + k + '=' + encodeURIComponent(d[k]);
+        });
+      }
+    } catch (e) {}
+    box.setAttribute('data-src', src);
+    var s = document.createElement('script');
+    s.src = 'https://static.hsappstatic.net/MeetingsEmbed/ex/MeetingsEmbedCode.js';
+    document.body.appendChild(s);
+  })();
+</script>
+
+<style>
+  .book-hero {
+    background-color: var(--navy-deep);
+    background-image: url('/images/dark-bg.png');
+    background-size: cover;
+    background-position: center;
+    padding: 72px 24px 56px;
+    position: relative;
+  }
+  .book-hero::before { content: ''; position: absolute; inset: 0; background: rgba(29, 50, 70, 0.88); }
+  .book-hero-inner { max-width: 880px; margin: 0 auto; position: relative; }
+  .kicker {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--orange-on-dark);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+  }
+  .book-hero h1 {
+    font-size: clamp(34px, 5.5vw, 52px);
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 18px;
+    text-wrap: balance;
+  }
+  .book-hero h1 .hl { color: var(--orange-on-dark); }
+  .hero-sub { font-size: clamp(18px, 2.3vw, 21px); color: rgba(255, 255, 255, 0.88); line-height: 1.5; margin-bottom: 14px; max-width: 720px; }
+  .hero-note { font-size: 15px; color: rgba(255, 255, 255, 0.72); margin: 0; }
+
+  .book-main { background: var(--light-bg); padding: 56px 24px 80px; scroll-margin-top: 80px; }
+  .book-grid {
+    max-width: 1160px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .person { display: flex; gap: 16px; align-items: center; margin-bottom: 24px; }
+  .person img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+  .person-name { font-size: 18px; font-weight: 800; color: var(--charcoal); margin: 0; }
+  .person-title { font-size: 14px; color: var(--text-light); margin: 2px 0 0; }
+  .book-side h2 { font-size: 22px; font-weight: 800; color: var(--charcoal); margin-bottom: 14px; }
+  .cover-list { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-direction: column; gap: 14px; }
+  .cover-list li { font-size: 15px; line-height: 1.6; color: var(--text); padding-left: 16px; border-left: 3px solid var(--orange); }
+  .cover-list strong { color: var(--charcoal); }
+  .side-note { font-size: 14px; line-height: 1.6; color: var(--text-light); margin: 0; }
+  .calendar-card { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 8px; min-height: 680px; }
+  .meetings-iframe-container :global(iframe) { width: 100% !important; min-height: 660px; border: 0; }
+  .fallback { padding: 24px; }
+  .fallback a { color: var(--orange-text); }
+
+  @media (max-width: 860px) {
+    .book-grid { grid-template-columns: 1fr; }
+    .calendar-card { order: -1; }
+  }
+</style>

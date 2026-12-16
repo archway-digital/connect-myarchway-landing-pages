@@ -1,0 +1,671 @@
+---
+import ArchwayLayout from '../layouts/ArchwayLayout.astro';
+
+const HUBSPOT_PORTAL_ID = '6869933';
+// 2027 checklist form (classic). The page writes every answer into its hidden
+// "Any Additional Comments or a Testimonial" field so Hannah sees them on the contact.
+const HUBSPOT_FORM_ID = '6ce2a974-80ef-4a70-90dc-4cf4735215a5';
+const BOOK_URL = '/2027-marketing-checklist/book';
+
+const sections = [
+  {
+    number: '01',
+    short: 'Search',
+    title: 'Google Search',
+    subtitle: 'Whether people searching for insurance in your area find your website.',
+    items: [
+      {
+        title: 'Google Search Console is set up, and someone checks it.',
+        body: 'It is free and shows which searches bring people to your site. If nobody at the agency has logged in this year, answer no.'
+      },
+      {
+        title: 'Each line of business you write has its own page that names your town.',
+        body: 'Someone searching for business insurance in your town should land on a page about business insurance in your town, not a single services page that lists everything.'
+      }
+    ]
+  },
+  {
+    number: '02',
+    short: 'AI search',
+    title: 'AI Search (AEO)',
+    subtitle: 'Whether ChatGPT, Google AI Overviews, and Perplexity name your agency.',
+    items: [
+      {
+        title: 'Your agency comes up when you ask AI for an agency in your town.',
+        body: 'Ask ChatGPT and Google for the best independent insurance agency in your town. If you have never tried it, answer not sure.'
+      },
+      {
+        title: 'Your site answers common client questions in plain language.',
+        body: 'An FAQ or coverage pages that answer what clients actually ask, such as whether a home policy covers a burst pipe. AI tools quote pages that answer a question directly.'
+      },
+      {
+        title: 'Your agency name, address, and phone number match everywhere.',
+        body: 'Your website, Google Business Profile, Facebook, Yelp, and carrier agent locators. Search engines and AI tools pull from all of them.'
+      }
+    ]
+  },
+  {
+    number: '03',
+    short: 'Google Business Profile',
+    title: 'Google Business Profile',
+    subtitle: 'The listing that decides whether you appear in the map results.',
+    items: [
+      {
+        title: 'The profile is verified, and someone at the agency can log in.',
+        body: 'Check that the login belongs to a current employee, not a former one or a past vendor.'
+      },
+      {
+        title: 'You have posted to the profile in the last 30 days.',
+        body: 'A short post on a seasonal coverage topic or an agency update counts.'
+      },
+      {
+        title: 'Every review from the last 90 days has a response.',
+        body: 'The good ones and the bad ones. A short, specific reply is enough.'
+      }
+    ]
+  },
+  {
+    number: '04',
+    short: 'ChatGPT Business',
+    title: 'ChatGPT Business Account',
+    subtitle: 'Whether your team uses AI for marketing in a way the agency controls.',
+    items: [
+      {
+        title: 'The agency has a ChatGPT Business account, and staff use it.',
+        body: 'With a Business account, the agency owns the workspace and OpenAI does not train on your data by default. Personal accounts give you neither.'
+      },
+      {
+        title: 'There is a written rule on what client information can go into AI tools.',
+        body: 'Staff should know whether policy numbers, claim details, and personal client information are allowed, without having to ask.'
+      }
+    ]
+  },
+  {
+    number: '05',
+    short: 'Website',
+    title: 'Your Website',
+    subtitle: 'Whether the site looks current, stays secure, and turns visitors into leads.',
+    items: [
+      {
+        title: 'Your site has a current design and runs on a modern, secure setup.',
+        body: 'A design from the last few years rather than an old AMS vendor template, with a security certificate and software and plugins kept up to date. Outdated plugins are a common way agency sites get hacked.'
+      },
+      {
+        title: 'On a phone, the number is tap-to-call and the quote form is easy to find.',
+        body: 'Open your site on your phone and try both. Most visitors will see it that way first.'
+      },
+      {
+        title: 'You know where your website leads go.',
+        body: 'Who receives each quote request and contact form, how fast they reply, and whether it is tracked. Send a test submission and see where it lands.'
+      }
+    ]
+  },
+  {
+    number: '06',
+    short: 'Social media',
+    title: 'Social Media',
+    subtitle: 'Whether your agency looks active to the people who check.',
+    items: [
+      {
+        title: 'The agency owns its social accounts on the platforms clients use.',
+        body: 'Usually Facebook and LinkedIn, owned by an agency login rather than one producer&rsquo;s personal profile.'
+      },
+      {
+        title: 'Posts go out on a set schedule, and they go beyond holiday greetings.',
+        body: 'Seasonal coverage tips, local news, staff, and community, planned ahead rather than whenever someone remembers.'
+      }
+    ]
+  }
+];
+
+const scored = sections.filter((s) => !s.plan);
+const scoredTotal = scored.reduce((n, s) => n + s.items.length, 0);
+const allTotal = sections.reduce((n, s) => n + s.items.length, 0);
+const sectionMeta = sections.map((s) => ({ number: s.number, short: s.short, title: s.title, plan: !!s.plan }));
+---
+
+<ArchwayLayout
+  title="2027 Marketing Checklist for Independent Insurance Agencies | Archway"
+  description="A free interactive checklist for independent insurance agencies: Google search, AI search, Google Business Profile, ChatGPT Business, your website, and social media. Find your gaps before 2027."
+  ctaText="Start the Checklist"
+  ctaHref="#section-01"
+>
+  <section class="checklist-hero">
+    <div class="checklist-hero-inner">
+      <p class="kicker">Free Interactive Checklist &middot; December 2026</p>
+      <h1>Is your agency&rsquo;s marketing ready for <span class="hl">2027?</span></h1>
+      <p class="hero-sub">{allTotal} statements across search, AI search, Google Business Profile, ChatGPT, your website, and social media. Answer yes, no, or not sure, and see where your agency stands.</p>
+      <p class="hero-intro">Archway works exclusively with independent insurance agencies. This is the checklist our digital marketing team uses when we look at an agency for the first time. When you finish, send your answers to Hannah Ruben, who leads digital marketing at Archway. You will see your results right away, and you can book a call to go through them with her.</p>
+      <div class="hero-ctas">
+        <a href="#section-01" class="hero-cta-primary">
+          Start the Checklist
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+      <p class="hero-meta">About 5 minutes &middot; {sections.length} sections &middot; Results and next steps when you submit</p>
+    </div>
+  </section>
+
+  <section class="how-to-use">
+    <div class="how-to-inner">
+      <p class="how-label">How It Works</p>
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="how-num">1</div>
+          <div class="how-text">
+            <strong>Answer each statement.</strong>
+            <p>Yes if it is true for your agency today. Not sure if you cannot confirm it.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">2</div>
+          <div class="how-text">
+            <strong>Send your answers to Hannah.</strong>
+            <p>Your answers go straight to her, so she has already read them if you talk.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">3</div>
+          <div class="how-text">
+            <strong>Get your results.</strong>
+            <p>Your score, your gap list for 2027, and whether a call is worth your time.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {sections.map((section) => (
+    <section id={`section-${section.number}`} class:list={['checklist-section', { alt: parseInt(section.number) % 2 === 0 }]}>
+      <div class="checklist-inner">
+        <div class="section-header">
+          <span class="section-pill">Section {section.number}</span>
+          <h2>{section.title}</h2>
+          <p class="section-sub">{section.subtitle}</p>
+        </div>
+
+        <div class="checklist-items">
+          {section.items.map((item, i) => {
+            const key = `s${section.number}q${i + 1}`;
+            return (
+              <div class="q" data-section={section.number} data-key={key} data-title={item.title}>
+                <div class="q-num">{String(i + 1).padStart(2, '0')}</div>
+                <div class="q-content">
+                  <h3 id={`${key}-label`}>{item.title}</h3>
+                  <p set:html={item.body} />
+                </div>
+                <div class="q-answers" role="radiogroup" aria-labelledby={`${key}-label`}>
+                  <label class="ans ans-yes"><input type="radio" name={key} value="yes" /><span>Yes</span></label>
+                  <label class="ans ans-unsure"><input type="radio" name={key} value="unsure" /><span>Not sure</span></label>
+                  <label class="ans ans-no"><input type="radio" name={key} value="no" /><span>No</span></label>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <p class="section-tally" data-tally={section.number} aria-live="polite">0 of {section.items.length} answered</p>
+      </div>
+    </section>
+  ))}
+
+  <section class="save-section" id="save-form">
+    <div class="save-inner">
+      <div class="save-header">
+        <p class="save-label">Get Your Results</p>
+        <h2>Send your answers to Hannah and see your&nbsp;results.</h2>
+        <p class="save-sub">Your answers go to Hannah Ruben, who leads digital marketing at Archway. You will see your score and your gap list as soon as you submit. If you then book a call, Hannah will have read your answers before you talk.</p>
+        <p class="save-progress" data-progress aria-live="polite">You have answered 0 of {allTotal} statements.</p>
+      </div>
+
+      <div class="save-form-card" id="form-card">
+        <div id="hs-checklist-form"></div>
+        <p class="save-trust">Archway works exclusively with independent insurance agencies.</p>
+      </div>
+
+      <div class="results" id="results" hidden tabindex="-1">
+        <p class="results-label">Your Results</p>
+        <div class="results-score">
+          <span class="results-num" data-r-yes>0</span><span class="results-of">of {scoredTotal}</span>
+        </div>
+        <p class="results-score-sub">statements already in place</p>
+        <h2 class="results-band" data-r-band></h2>
+        <p class="results-body" data-r-body></p>
+
+        <a class="results-cta" href={BOOK_URL} data-r-cta>
+          Book My Call With Hannah
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+
+        <div class="results-sections" data-r-sections></div>
+
+        <div class="results-gaps" data-r-gaps-wrap>
+          <h3>Your list for 2027</h3>
+          <p class="results-gaps-sub">Everything you answered no or not sure, by section.</p>
+          <div data-r-gaps></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ HUBSPOT_PORTAL_ID, HUBSPOT_FORM_ID, sectionMeta, scoredTotal, allTotal }}>
+    window.__CHECKLIST__ = { portalId: HUBSPOT_PORTAL_ID, formId: HUBSPOT_FORM_ID, sections: sectionMeta, scoredTotal: scoredTotal, allTotal: allTotal };
+  </script>
+</ArchwayLayout>
+
+<script is:inline>
+  (function () {
+    var cfg = window.__CHECKLIST__;
+    var LABEL = { yes: 'YES', no: 'NO', unsure: 'NOT SURE', '': 'NO ANSWER' };
+
+    function questions(num) {
+      return Array.prototype.slice.call(document.querySelectorAll(num ? '.q[data-section="' + num + '"]' : '.q'));
+    }
+    function answer(q) {
+      var c = q.querySelector('input:checked');
+      return c ? c.value : '';
+    }
+    function count(list, val) {
+      return list.filter(function (q) { return answer(q) === val; }).length;
+    }
+    function sectionStatus(yes, total) {
+      if (yes === total) return 'In good shape';
+      if (yes * 2 >= total) return 'A few gaps';
+      return 'Needs attention';
+    }
+    function tally() {
+      var scoredYes = 0, scoredUnsure = 0, answered = 0;
+      cfg.sections.forEach(function (s) {
+        var qs = questions(s.number);
+        var done = qs.filter(function (q) { return answer(q) !== ''; }).length;
+        var yes = count(qs, 'yes');
+        answered += done;
+        if (!s.plan) { scoredYes += yes; scoredUnsure += count(qs, 'unsure'); }
+        var el = document.querySelector('[data-tally="' + s.number + '"]');
+        if (el) el.textContent = done + ' of ' + qs.length + ' answered' + (done ? ' · ' + yes + ' yes' : '');
+      });
+      var p = document.querySelector('[data-progress]');
+      if (p) {
+        var left = cfg.allTotal - answered;
+        p.textContent = 'You have answered ' + answered + ' of ' + cfg.allTotal + ' statements.' + (left ? ' Unanswered statements count as not in place.' : '');
+      }
+      return { yes: scoredYes, unsure: scoredUnsure, answered: answered };
+    }
+    function band(yes) {
+      if (yes >= 12) return {
+        title: 'Your marketing foundation is solid.',
+        body: 'Most of the basics are in place. A call with Hannah is optional. Book one if you want a second opinion on where to grow in 2027, or work through your list below on your own.'
+      };
+      if (yes >= 7) return {
+        title: 'Solid in places, with real gaps in others.',
+        body: 'Some of your gaps matter far more than others. Hannah can go through your answers with you and pick the two or three fixes that will make the biggest difference in 2027.'
+      };
+      return {
+        title: 'There are gaps across most of the checklist.',
+        body: 'That is normal for an agency that has not had a marketing partner, and it is the case for a call. Hannah will go through your answers and give you a starting order for 2027, so you know what to fix first.'
+      };
+    }
+    function buildText() {
+      var t = tally();
+      var lines = ['2027 Marketing Checklist: submitted answers', ''];
+      lines.push('In place: ' + t.yes + ' of ' + cfg.scoredTotal);
+      lines.push('Result: ' + band(t.yes).title);
+      lines.push('Not sure: ' + t.unsure + '. Unanswered: ' + (cfg.allTotal - t.answered) + '.');
+      lines.push('');
+      cfg.sections.forEach(function (s) {
+        var qs = questions(s.number);
+        lines.push('SECTION ' + s.number + ': ' + s.title.toUpperCase() + ' (' + count(qs, 'yes') + ' of ' + qs.length + ' yes)');
+        qs.forEach(function (q) { lines.push(LABEL[answer(q)] + ' - ' + q.getAttribute('data-title')); });
+        lines.push('');
+      });
+      return lines.join('\n');
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+    }
+    function showResults() {
+      var t = tally();
+      var b = band(t.yes);
+      document.querySelector('[data-r-yes]').textContent = t.yes;
+      document.querySelector('[data-r-band]').textContent = b.title;
+      document.querySelector('[data-r-body]').textContent = b.body + (t.unsure ? ' You answered not sure ' + t.unsure + (t.unsure === 1 ? ' time' : ' times') + '. Hannah can check most of those for you.' : '');
+
+      var rows = '', gaps = '';
+      cfg.sections.forEach(function (s) {
+        var qs = questions(s.number);
+        var yes = count(qs, 'yes');
+        if (!s.plan) {
+          var st = sectionStatus(yes, qs.length);
+          rows += '<div class="r-row"><span class="r-name">' + esc(s.title) + '</span><span class="r-count">' + yes + ' of ' + qs.length + '</span><span class="r-status r-' + st.split(' ')[0].toLowerCase() + '">' + st + '</span></div>';
+        }
+        var open = qs.filter(function (q) { return answer(q) !== 'yes'; });
+        if (open.length) {
+          gaps += '<div class="g-section"><p class="g-title">' + esc(s.title) + '</p><ul>';
+          open.forEach(function (q) {
+            var a = answer(q);
+            gaps += '<li><span class="g-tag g-' + (a || 'none') + '">' + (a === 'unsure' ? 'Not sure' : a === 'no' ? 'No' : 'No answer') + '</span>' + esc(q.getAttribute('data-title')) + '</li>';
+          });
+          gaps += '</ul></div>';
+        }
+      });
+      document.querySelector('[data-r-sections]').innerHTML = rows;
+      document.querySelector('[data-r-gaps]').innerHTML = gaps;
+      document.querySelector('[data-r-gaps-wrap]').hidden = !gaps;
+
+      var res = document.getElementById('results');
+      res.hidden = false;
+      document.getElementById('form-card').hidden = true;
+      var head = document.querySelector('.save-header');
+      if (head) head.hidden = true;
+      res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      res.focus({ preventScroll: true });
+    }
+
+    function syncNotes() {
+      tally();
+      var f = notesField(document.querySelector('#hs-checklist-form form'));
+      if (f) f.value = buildText();
+    }
+    document.querySelectorAll('.q input').forEach(function (i) { i.addEventListener('change', syncNotes); });
+    tally();
+
+    // HubSpot classic form. Every answer is written into the form's hidden notes field
+    // so it lands on the contact.
+    function notesField(root) {
+      return root && root.querySelector ? root.querySelector('[name="any_additional_comments_or_a_testimonial"], [name="additional_information"], [name="message"]') : null;
+    }
+    function formRoot(inst) {
+      return (inst && inst[0]) || (inst && inst.querySelector ? inst : null) || document.querySelector('#hs-checklist-form form');
+    }
+    var HS_CSS = "\
+      .hs-form { font-family: 'Inter', Arial, Helvetica, sans-serif; }\
+      .hs-form fieldset { max-width: 100% !important; }\
+      .hs-form fieldset.form-columns-2 { display: flex; gap: 16px; }\
+      .hs-form fieldset.form-columns-2 > .hs-form-field { flex: 1; width: auto !important; }\
+      .hs-form-field { margin-bottom: 16px; }\
+      .hs-form-field > label { display: block; font-size: 14px; font-weight: 600; color: #333333; margin-bottom: 8px; }\
+      .hs-form-required { color: #b42318; margin-left: 2px; }\
+      .hs-input { width: 100% !important; padding: 14px 16px !important; background: #ffffff !important; border: 1px solid #c4c9d0 !important; border-radius: 8px !important; color: #333333 !important; font-size: 16px !important; font-family: 'Inter', Arial, Helvetica, sans-serif !important; box-sizing: border-box !important; -webkit-appearance: none; }\
+      .hs-input:focus { border-color: #f48021 !important; box-shadow: 0 0 0 3px rgba(244, 128, 33, 0.18) !important; outline: none !important; }\
+      .inputs-list { list-style: none; padding: 0; margin: 0; }\
+      .hs-form-checkbox label, .hs-form-booleancheckbox label { font-size: 14px; color: #333333; display: flex; align-items: flex-start; gap: 8px; }\
+      .hs-form-checkbox input, .hs-form-booleancheckbox input { accent-color: #f48021; width: 18px; height: 18px; }\
+      .hs-submit { margin-top: 8px; }\
+      .hs-button { width: 100% !important; padding: 18px !important; background: #f48021 !important; color: #32373c !important; font-size: 18px !important; font-weight: 700 !important; font-family: 'Inter', Arial, Helvetica, sans-serif !important; border: none !important; border-radius: 8px !important; cursor: pointer; }\
+      .hs-button:hover { background: #ff9440 !important; }\
+      .hs-error-msgs { list-style: none; padding: 0; margin: 4px 0 0; }\
+      .hs-error-msgs li label { font-size: 13px !important; color: #b42318 !important; font-weight: 500 !important; }\
+      .hs-input.error { border-color: #b42318 !important; }\
+      .legal-consent-container { font-size: 13px; color: #5a5f66; line-height: 1.5; }\
+      .legal-consent-container a { color: #a84e08; }\
+      .submitted-message { display: none; }\
+      @media (max-width: 480px) { .hs-form fieldset.form-columns-2 { flex-direction: column; gap: 0; } }\
+    ";
+    function createForm() {
+      if (!window.hbspt || !window.hbspt.forms) { setTimeout(createForm, 100); return; }
+      window.hbspt.forms.create({
+        portalId: cfg.portalId,
+        formId: cfg.formId,
+        region: 'na2',
+        target: '#hs-checklist-form',
+        css: HS_CSS,
+        onFormReady: function (inst) {
+          var f = notesField(formRoot(inst));
+          if (f) {
+            var w = f.closest('.hs-form-field');
+            if (w) w.style.display = 'none';
+            f.value = buildText();
+          }
+          (function label(n) {
+            var b = document.querySelector('#hs-checklist-form .hs-button');
+            if (b) { if (b.tagName === 'INPUT') b.value = 'Send My Answers to Hannah'; else b.textContent = 'Send My Answers to Hannah'; }
+            else if (n < 30) setTimeout(function () { label(n + 1); }, 100);
+          })(0);
+        },
+        onFormSubmit: function (inst) {
+          var root = formRoot(inst);
+          var f = notesField(root);
+          if (f) f.value = buildText();
+          // Hand the name and email to the booking page so Hannah's calendar is prefilled.
+          // Kept in this browser tab only, never in a URL.
+          try {
+            var v = function (n) { var el = root && root.querySelector('[name="' + n + '"]'); return el ? el.value : ''; };
+            sessionStorage.setItem('archway2027Checklist', JSON.stringify({ firstname: v('firstname'), lastname: v('lastname'), email: v('email') }));
+          } catch (e) {}
+        },
+        onFormSubmitted: showResults
+      });
+    }
+    if (!document.querySelector('script[src*="js-na2.hsforms.net/forms/embed/v2.js"]')) {
+      var s = document.createElement('script');
+      s.src = 'https://js-na2.hsforms.net/forms/embed/v2.js';
+      s.charset = 'utf-8';
+      s.onload = createForm;
+      document.head.appendChild(s);
+    } else {
+      createForm();
+    }
+  })();
+</script>
+
+<style>
+  .checklist-hero {
+    background-color: var(--navy-deep);
+    background-image: url('/images/dark-bg.png');
+    background-size: cover;
+    background-position: center;
+    padding: 80px 24px 64px;
+    position: relative;
+  }
+  .checklist-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(29, 50, 70, 0.88);
+  }
+  .checklist-hero-inner {
+    max-width: 880px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .kicker {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--orange-on-dark);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 20px;
+  }
+  .checklist-hero h1 {
+    font-size: clamp(36px, 6vw, 56px);
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.08;
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+    text-wrap: balance;
+  }
+  .checklist-hero h1 .hl { color: var(--orange-on-dark); }
+  .hero-sub {
+    font-size: clamp(18px, 2.4vw, 22px);
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1.45;
+    margin-bottom: 20px;
+  }
+  .hero-intro {
+    font-size: 16px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.75);
+    max-width: 760px;
+    margin-bottom: 32px;
+  }
+  .hero-ctas { margin-bottom: 14px; }
+  .hero-cta-primary, .results-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--orange);
+    color: var(--charcoal);
+    padding: 18px 32px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 17px;
+    transition: background 0.2s;
+  }
+  .hero-cta-primary:hover, .results-cta:hover { background: #ff9440; }
+  .hero-meta {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+  }
+
+  .how-to-use { background: #ffffff; padding: 56px 24px 24px; }
+  .how-to-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    border: 1px solid rgba(244, 128, 33, 0.3);
+    border-radius: 12px;
+    padding: 28px 32px;
+    background: rgba(244, 128, 33, 0.04);
+  }
+  .how-label, .save-label, .results-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--orange-text);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+  }
+  .how-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+  }
+  .how-step { display: flex; gap: 12px; align-items: flex-start; }
+  .how-num {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    background: var(--orange);
+    color: var(--charcoal);
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .how-text strong { display: block; font-size: 15px; color: var(--charcoal); margin-bottom: 4px; }
+  .how-text p { font-size: 14px; color: var(--text-light); line-height: 1.5; margin: 0; }
+
+  .checklist-section { background: #ffffff; padding: 48px 24px; scroll-margin-top: 80px; }
+  .checklist-section.alt { background: var(--light-bg); }
+  .checklist-inner { max-width: 980px; margin: 0 auto; }
+  .section-header { margin-bottom: 24px; }
+  .section-pill {
+    display: inline-block;
+    background: var(--orange);
+    color: var(--charcoal);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+  .section-header h2 {
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+    color: var(--charcoal);
+    line-height: 1.2;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .section-sub { font-size: 16px; font-weight: 600; color: var(--orange-text); margin: 0; }
+
+  .checklist-items { display: flex; flex-direction: column; gap: 12px; }
+  .q {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 20px 24px;
+    background: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    transition: border-color 0.15s;
+  }
+  .q:has(input:checked) { border-color: rgba(244, 128, 33, 0.55); }
+  .q-num { font-size: 13px; font-weight: 700; color: #8a9099; align-self: start; padding-top: 2px; }
+  .q-content h3 { font-size: 16px; font-weight: 700; color: var(--charcoal); margin: 0 0 4px; line-height: 1.4; }
+  .q-content p { font-size: 14px; line-height: 1.6; color: var(--text-light); margin: 0; }
+  .q-answers { display: flex; gap: 6px; }
+  .ans { position: relative; cursor: pointer; }
+  .ans input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .ans span {
+    display: block;
+    padding: 9px 14px;
+    border: 1.5px solid #c4c9d0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--charcoal);
+    background: #ffffff;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .ans:hover span { border-color: var(--charcoal); }
+  .ans input:focus-visible + span { outline: 3px solid rgba(244, 128, 33, 0.45); outline-offset: 2px; }
+  .ans-yes input:checked + span { background: #1f7a4d; border-color: #1f7a4d; color: #ffffff; }
+  .ans-unsure input:checked + span { background: #fff4e5; border-color: #a84e08; color: #7a3905; }
+  .ans-no input:checked + span { background: var(--charcoal); border-color: var(--charcoal); color: #ffffff; }
+  .section-tally { margin: 16px 0 0; font-size: 14px; font-weight: 600; color: var(--text-light); }
+
+  .save-section { background: var(--navy); padding: 72px 24px 80px; scroll-margin-top: 80px; }
+  .save-inner { max-width: 720px; margin: 0 auto; }
+  .save-header { text-align: center; margin-bottom: 28px; }
+  .save-section .save-label { color: var(--orange-on-dark); }
+  .save-header h2 { font-size: clamp(28px, 4vw, 38px); font-weight: 800; color: #ffffff; line-height: 1.2; margin-bottom: 14px; text-wrap: balance; }
+  .save-sub { font-size: 16px; line-height: 1.65; color: rgba(255, 255, 255, 0.82); margin: 0 0 14px; }
+  .save-progress { font-size: 14px; font-weight: 600; color: var(--orange-on-dark); margin: 0; }
+  .save-form-card { background: #ffffff; border-radius: 14px; padding: 32px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2); }
+  .save-trust { font-size: 13px; color: var(--text-light); text-align: center; margin: 16px 0 0; line-height: 1.5; }
+
+  .results { background: #ffffff; border-radius: 14px; padding: 40px 36px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2); outline: none; scroll-margin-top: 90px; }
+  .results-label { text-align: center; }
+  .results-score { text-align: center; line-height: 1; }
+  .results-num { font-size: 72px; font-weight: 800; color: var(--charcoal); }
+  .results-of { font-size: 24px; font-weight: 700; color: var(--text-light); margin-left: 8px; }
+  .results-score-sub { text-align: center; font-size: 14px; color: var(--text-light); margin: 8px 0 24px; }
+  .results-band { font-size: clamp(24px, 3.4vw, 30px); font-weight: 800; color: var(--charcoal); text-align: center; line-height: 1.25; margin-bottom: 12px; text-wrap: balance; }
+  .results-body { font-size: 16px; line-height: 1.65; color: var(--text); text-align: center; margin: 0 auto 24px; max-width: 560px; }
+  .results-cta { display: flex; justify-content: center; max-width: 360px; margin: 0 auto 32px; }
+  .results-sections { border-top: 1px solid var(--card-border); padding-top: 20px; margin-bottom: 28px; }
+  .results-sections :global(.r-row) { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--card-border); font-size: 15px; }
+  .results-sections :global(.r-name) { font-weight: 600; color: var(--charcoal); }
+  .results-sections :global(.r-count) { color: var(--text-light); }
+  .results-sections :global(.r-status) { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 50px; min-width: 128px; text-align: center; }
+  .results-sections :global(.r-in) { background: #e6f4ec; color: #1f7a4d; }
+  .results-sections :global(.r-a) { background: #fff4e5; color: #7a3905; }
+  .results-sections :global(.r-needs) { background: #fdecea; color: #b42318; }
+  .results-gaps h3 { font-size: 20px; font-weight: 800; color: var(--charcoal); margin-bottom: 4px; }
+  .results-gaps-sub { font-size: 14px; color: var(--text-light); margin: 0 0 16px; }
+  .results-gaps :global(.g-section) { margin-bottom: 16px; }
+  .results-gaps :global(.g-title) { font-size: 14px; font-weight: 700; color: var(--charcoal); text-transform: uppercase; letter-spacing: 0.8px; margin: 0 0 8px; }
+  .results-gaps :global(ul) { list-style: none; margin: 0; padding: 0; }
+  .results-gaps :global(li) { display: flex; gap: 10px; align-items: baseline; font-size: 15px; line-height: 1.5; color: var(--text); padding: 4px 0; }
+  .results-gaps :global(.g-tag) { flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; min-width: 76px; text-align: center; }
+  .results-gaps :global(.g-no), .results-gaps :global(.g-none) { background: #eceef1; color: var(--charcoal); }
+  .results-gaps :global(.g-unsure) { background: #fff4e5; color: #7a3905; }
+
+  @media (max-width: 720px) {
+    .q { grid-template-columns: 1fr; gap: 12px; padding: 18px; }
+    .q-num { display: none; }
+    .q-answers { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .ans span { text-align: center; }
+    .save-form-card, .results { padding: 24px 18px; }
+    .results-sections :global(.r-row) { grid-template-columns: 1fr auto; }
+    .results-sections :global(.r-status) { grid-column: 1 / -1; justify-self: start; min-width: 0; }
+  }
+</style>
