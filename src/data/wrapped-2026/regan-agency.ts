@@ -7,7 +7,7 @@ const data: Wrapped = {
   intro:
     'Your website, your blog and your social feeds brought people your way this year. Here are the moments that stood out.',
   highlights: [
-    { value: '2,052', label: 'Visits to your website' },
+    { value: '2,052', label: 'Visits to your website since June 2026' },
     { value: '9', label: 'People reached out' },
     { value: '1,341', label: 'Times your social posts were seen' },
   ],

@@ -7,9 +7,9 @@ const data: Wrapped = {
   intro:
     'Since September, people looked you up on Google, your clients kept leaving reviews and your social posts kept showing up in feeds. Here are the moments that stood out.',
   highlights: [
-    { value: '1,192', label: 'Google Business Profile views' },
-    { value: '38', label: 'New Google reviews' },
-    { value: '8.7K', label: 'Times your social posts were seen' },
+    { value: '1,192', label: 'Google Business Profile views since September' },
+    { value: '38', label: 'New Google reviews since September' },
+    { value: '8.7K', label: 'Times your social posts were seen since September' },
   ],
   video: {},
 

@@ -10,7 +10,7 @@ const data: Wrapped = {
   highlights: [
     { value: '20,508', label: 'Pages viewed' },
     { value: '15', label: 'People asked you for a quote' },
-    { value: '1,837', label: 'Visits from Google search results' },
+    { value: '1,837', label: 'Visits that came from Google search results' },
   ],
   video: {},
 
