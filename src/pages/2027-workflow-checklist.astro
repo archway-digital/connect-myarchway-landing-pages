@@ -1,0 +1,695 @@
+---
+import ArchwayLayout from '../layouts/ArchwayLayout.astro';
+
+const HUBSPOT_PORTAL_ID = '6869933';
+// 2027 workflow checklist form (classic). The page writes every answer into its hidden
+// notes field so Sam sees them on the contact.
+const HUBSPOT_FORM_ID = '0f053e9c-9101-4203-8193-1d9116a68934';
+const BOOK_URL = '/2027-workflow-checklist/book';
+
+const sections = [
+  {
+    number: '01',
+    short: 'New business',
+    title: 'New Business and Quoting',
+    subtitle: 'The work between a prospect saying yes to a quote and your producer having one.',
+    items: [
+      {
+        title: 'Getting a prospect&rsquo;s information into your AMS means retyping it.',
+        body: 'Applications, dec pages, and emailed details get keyed in by hand before anyone can quote.',
+        tool: 'An intake workflow that reads the application or dec page and fills in your AMS fields for someone to check.'
+      },
+      {
+        title: 'Comparing a prospect&rsquo;s current policy to your quote takes a producer an hour or more.',
+        body: 'Reading both documents, finding the coverage differences, and working out how to explain the price.',
+        tool: 'A policy comparison builder: load the current dec page and your quote, and get the coverage differences and talking points.'
+      },
+      {
+        title: 'Proposals get built from scratch or copied from the last one.',
+        body: 'Someone reformats the quote into your proposal by hand every time.',
+        tool: 'A proposal builder that drafts the proposal from your quote in your agency&rsquo;s format.'
+      }
+    ]
+  },
+  {
+    number: '02',
+    short: 'Service',
+    title: 'Service Requests',
+    subtitle: 'The daily requests that keep your account managers away from everything else.',
+    items: [
+      {
+        title: 'Certificate requests pile up and pull staff off other work.',
+        body: 'Each one means finding the policy, checking the holder and wording, and sending it back.',
+        tool: 'A certificate desk that takes the request, drafts the certificate from your AMS data, and queues it for approval.'
+      },
+      {
+        title: 'Change requests get retyped from email into the AMS and carrier portals.',
+        body: 'Adding a driver, a vehicle, or a location means copying the same details into two or three systems.',
+        tool: 'A change request workflow that reads the email and prepares the update for your team to confirm.'
+      },
+      {
+        title: 'Someone has to read and sort every message in the shared inbox.',
+        body: 'Service requests, carrier notices, and spam all land in the same place.',
+        tool: 'Inbox sorting that routes each message to the right person and drafts a first reply for common requests.'
+      }
+    ]
+  },
+  {
+    number: '03',
+    short: 'Renewals',
+    title: 'Renewals and Retention',
+    subtitle: 'Where a busy month turns into clients who renew without a review.',
+    items: [
+      {
+        title: 'Getting ready for a renewal means pulling the policy, losses, and notes together by hand.',
+        body: 'The account manager rebuilds the picture of the account every year.',
+        tool: 'A renewal brief that pulls the policy, claims, and last year&rsquo;s notes into one page before the renewal call.'
+      },
+      {
+        title: 'Renewal follow-ups depend on someone remembering to send them.',
+        body: 'When the office gets busy, the reminders are the first thing to slip.',
+        tool: 'Renewal reminders that go out on a schedule and tell your team when a client has not responded.'
+      },
+      {
+        title: 'Explaining a rate increase to a client takes a lot of back and forth.',
+        body: 'Clients ask why the premium went up, and each answer gets written from scratch.',
+        tool: 'A rate change letter drafted from the renewal, in plain language, for the account manager to edit and send.'
+      }
+    ]
+  },
+  {
+    number: '04',
+    short: 'Phones',
+    title: 'Phones and Client Questions',
+    subtitle: 'Calls and questions your team answers over and over.',
+    items: [
+      {
+        title: 'After-hours and overflow calls go to voicemail.',
+        body: 'A prospect who calls at 6pm or during a busy lunch hour may call the next agency on the list.',
+        tool: 'An AI phone assistant that answers, takes the caller&rsquo;s details, and logs the call for your team in the morning.'
+      },
+      {
+        title: 'Staff answer the same coverage and billing questions every day.',
+        body: 'How do I add a driver? When is my payment due? Does my policy cover this?',
+        tool: 'A website and chat assistant that answers your common questions in your agency&rsquo;s words and hands the rest to staff.'
+      }
+    ]
+  },
+  {
+    number: '05',
+    short: 'Back office',
+    title: 'Back Office',
+    subtitle: 'The admin work nobody at the agency signed up for.',
+    items: [
+      {
+        title: 'Commission statements get reconciled by hand.',
+        body: 'Someone compares carrier statements line by line against what the agency expected.',
+        tool: 'Commission automation that reads carrier statements and flags what does not match.'
+      },
+      {
+        title: 'Documents and call notes get attached to the AMS by hand, or not at all.',
+        body: 'Emails, PDFs, and phone notes sit in inboxes instead of on the client record.',
+        tool: 'An AMS filing workflow that attaches documents and call notes to the right client record.'
+      }
+    ]
+  },
+  {
+    number: '06',
+    short: 'Team and AI',
+    title: 'Your Team and AI',
+    subtitle: 'How AI is showing up at your agency today.',
+    items: [
+      {
+        title: 'Staff use AI tools on their own, with no agency rules.',
+        body: 'Personal ChatGPT accounts, browser extensions, and free tools, with client information going in.',
+        tool: 'An AI policy and a short list of approved tools, set up so client information stays under agency control.'
+      },
+      {
+        title: 'AI tools you have tried did not fit how your agency works.',
+        body: 'Generic tools that do not know an ACORD form or your AMS, so staff stopped using them.',
+        tool: 'A tool built around one of your own workflows instead of a general-purpose AI product.'
+      }
+    ]
+  }
+];
+
+const scored = sections.filter((s) => !s.plan);
+const scoredTotal = scored.reduce((n, s) => n + s.items.length, 0);
+const allTotal = sections.reduce((n, s) => n + s.items.length, 0);
+const sectionMeta = sections.map((s) => ({ number: s.number, short: s.short, title: s.title, plan: false }));
+---
+
+<ArchwayLayout
+  title="2027 Workflow Checklist for Independent Insurance Agencies | Archway"
+  description="A free checklist for independent insurance agencies: find the tasks that slow your team down, from intake and certificates to renewals and commissions, and see what Archway could build to take them off your plate."
+  ctaText="Start the Checklist"
+  ctaHref="#section-01"
+>
+  <section class="checklist-hero">
+    <div class="checklist-hero-inner">
+      <p class="kicker">Free Interactive Checklist &middot; December 2026</p>
+      <h1>Where is your agency <span class="hl">losing time?</span></h1>
+      <p class="hero-sub">{allTotal} everyday tasks at an independent agency. Mark the ones that slow your team down, and see what Archway could build to take them off their plate in 2027.</p>
+      <p class="hero-intro">Archway works exclusively with independent insurance agencies. Our AI and automation team builds tools around how an agency already works, such as an intake workflow that fills in the AMS, a policy comparison builder for producers, and a certificate desk for service staff. This checklist is how we find where to start. When you finish, your answers go to Sam Ruben, who leads AI and automation at Archway, and you can book a call to go through them with Sam.</p>
+      <div class="hero-ctas">
+        <a href="#section-01" class="hero-cta-primary">
+          Start the Checklist
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+      <p class="hero-meta">About 5 minutes &middot; {sections.length} sections &middot; Results and next steps when you submit</p>
+    </div>
+  </section>
+
+  <section class="how-to-use">
+    <div class="how-to-inner">
+      <p class="how-label">How It Works</p>
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="how-num">1</div>
+          <div class="how-text">
+            <strong>Mark each task.</strong>
+            <p>Big problem, sometimes, or not an issue for your agency today.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">2</div>
+          <div class="how-text">
+            <strong>Send your answers to Sam.</strong>
+            <p>Sam leads AI and automation at Archway and reads them before any call.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">3</div>
+          <div class="how-text">
+            <strong>Get your results.</strong>
+            <p>The tools we could build for your biggest problems, and whether a call is worth your time.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {sections.map((section) => (
+    <section id={`section-${section.number}`} class:list={['checklist-section', { alt: parseInt(section.number) % 2 === 0 }]}>
+      <div class="checklist-inner">
+        <div class="section-header">
+          <span class="section-pill">Section {section.number}</span>
+          <h2>{section.title}</h2>
+          <p class="section-sub">{section.subtitle}</p>
+        </div>
+
+        <div class="checklist-items">
+          {section.items.map((item, i) => {
+            const key = `s${section.number}q${i + 1}`;
+            return (
+              <div class="q" data-section={section.number} data-key={key} data-title={item.title.replace(/&rsquo;/g, "\u2019")} data-tool={item.tool.replace(/&rsquo;/g, "\u2019")}>
+                <div class="q-num">{String(i + 1).padStart(2, '0')}</div>
+                <div class="q-content">
+                  <h3 id={`${key}-label`} set:html={item.title} />
+                  <p set:html={item.body} />
+                </div>
+                <div class="q-answers" role="radiogroup" aria-labelledby={`${key}-label`}>
+                  <label class="ans ans-big"><input type="radio" name={key} value="big" /><span>Big problem</span></label>
+                  <label class="ans ans-unsure"><input type="radio" name={key} value="some" /><span>Sometimes</span></label>
+                  <label class="ans ans-no"><input type="radio" name={key} value="none" /><span>Not an issue</span></label>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <p class="section-tally" data-tally={section.number} aria-live="polite">0 of {section.items.length} answered</p>
+      </div>
+    </section>
+  ))}
+
+  <section class="checklist-section other-section">
+    <div class="checklist-inner">
+      <div class="section-header">
+        <span class="section-pill">Optional</span>
+        <h2>One task you would hand off first</h2>
+        <p class="section-sub">Anything that is not on this list. Sam reads every answer.</p>
+      </div>
+      <label class="other-label" for="wf-other">If you could take one task off your team&rsquo;s plate in 2027, what would it be?</label>
+      <textarea id="wf-other" class="other-input" rows="4" maxlength="1000" placeholder="For example: chasing signatures on applications"></textarea>
+    </div>
+  </section>
+
+  <section class="save-section" id="save-form">
+    <div class="save-inner">
+      <div class="save-header">
+        <p class="save-label">Get Your Results</p>
+        <h2>Send your answers to Sam and see your&nbsp;results.</h2>
+        <p class="save-sub">Your answers go to Sam Ruben, who leads AI and automation at Archway. You will see the tools we could build for your agency as soon as you submit. If you then book a call, Sam will have read your answers before you talk.</p>
+        <p class="save-progress" data-progress aria-live="polite">You have answered 0 of {allTotal} tasks.</p>
+      </div>
+
+      <div class="save-form-card" id="form-card">
+        <div id="hs-checklist-form"></div>
+        <p class="save-trust">Archway works exclusively with independent insurance agencies.</p>
+      </div>
+
+      <div class="results" id="results" hidden tabindex="-1">
+        <p class="results-label">Your Results</p>
+        <div class="results-score">
+          <span class="results-num" data-r-yes>0</span><span class="results-of">of {scoredTotal}</span>
+        </div>
+        <p class="results-score-sub">tasks marked as a big problem</p>
+        <h2 class="results-band" data-r-band></h2>
+        <p class="results-body" data-r-body></p>
+
+        <div class="results-gaps" data-r-gaps-wrap>
+          <h3>Where to start</h3>
+          <p class="results-gaps-sub">Your biggest problems, and what Archway could build for each.</p>
+          <div data-r-gaps></div>
+        </div>
+
+        <a class="results-cta" href={BOOK_URL} data-r-cta>
+          Book My Call With Sam
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ HUBSPOT_PORTAL_ID, HUBSPOT_FORM_ID, sectionMeta, scoredTotal, allTotal }}>
+    window.__CHECKLIST__ = { portalId: HUBSPOT_PORTAL_ID, formId: HUBSPOT_FORM_ID, sections: sectionMeta, scoredTotal: scoredTotal, allTotal: allTotal };
+  </script>
+</ArchwayLayout>
+
+<script is:inline>
+  (function () {
+    var cfg = window.__CHECKLIST__;
+    var LABEL = { big: 'BIG PROBLEM', some: 'SOMETIMES', none: 'NOT AN ISSUE', '': 'NO ANSWER' };
+
+    function questions(num) {
+      return Array.prototype.slice.call(document.querySelectorAll(num ? '.q[data-section="' + num + '"]' : '.q'));
+    }
+    function answer(q) {
+      var c = q.querySelector('input:checked');
+      return c ? c.value : '';
+    }
+    function count(list, val) {
+      return list.filter(function (q) { return answer(q) === val; }).length;
+    }
+    function sectionStatus(big, some) {
+      if (big) return 'Needs attention';
+      if (some) return 'A few gaps';
+      return 'In good shape';
+    }
+    function tally() {
+      var scoredYes = 0, scoredUnsure = 0, answered = 0;
+      cfg.sections.forEach(function (s) {
+        var qs = questions(s.number);
+        var done = qs.filter(function (q) { return answer(q) !== ''; }).length;
+        var yes = count(qs, 'big');
+        answered += done;
+        scoredYes += yes; scoredUnsure += count(qs, 'some');
+        var el = document.querySelector('[data-tally="' + s.number + '"]');
+        if (el) el.textContent = done + ' of ' + qs.length + ' answered' + (yes ? ' · ' + yes + ' big ' + (yes === 1 ? 'problem' : 'problems') : '');
+      });
+      var p = document.querySelector('[data-progress]');
+      if (p) {
+        var left = cfg.allTotal - answered;
+        p.textContent = 'You have answered ' + answered + ' of ' + cfg.allTotal + ' tasks.' + (left ? ' Unanswered tasks are left out of your results.' : '');
+      }
+      return { yes: scoredYes, unsure: scoredUnsure, answered: answered };
+    }
+    function band(big, some) {
+      if (big >= 4) return {
+        title: 'There is a lot of time to win back.',
+        body: 'Several of these tasks are big problems for your team, and each one is something Archway can build a tool for. Sam can go through your answers with you and pick the one or two builds that would save the most time first.'
+      };
+      if (big >= 1 || some >= 4) return {
+        title: 'A few clear places to start.',
+        body: 'Most agencies start with one workflow, not a platform. Sam can go through your answers and tell you which of these is worth building first, what it would involve, and what your team would get back.'
+      };
+      return {
+        title: 'Your workflows are in good shape.',
+        body: 'None of these tasks is a big problem for your team. A call with Sam is optional. Book one if there is a task that is not on this list, or one you would like to see automated anyway.'
+      };
+    }
+    function buildText() {
+      var t = tally();
+      var lines = ['2027 Workflow Checklist: submitted answers', ''];
+      lines.push('Big problems: ' + t.yes + ' of ' + cfg.scoredTotal + '. Sometimes: ' + t.unsure + '. Unanswered: ' + (cfg.allTotal - t.answered) + '.');
+      lines.push('Result: ' + band(t.yes, t.unsure).title);
+      var other = document.getElementById('wf-other');
+      if (other && other.value.trim()) { lines.push(''); lines.push('Task they would hand off first: ' + other.value.trim()); }
+      lines.push('');
+      cfg.sections.forEach(function (s) {
+        var qs = questions(s.number);
+        lines.push('SECTION ' + s.number + ': ' + s.title.toUpperCase() + ' (' + count(qs, 'big') + ' big, ' + count(qs, 'some') + ' sometimes)');
+        qs.forEach(function (q) {
+          var a = answer(q);
+          lines.push(LABEL[a] + ' - ' + q.getAttribute('data-title'));
+          if (a === 'big' || a === 'some') lines.push('    Possible build: ' + q.getAttribute('data-tool'));
+        });
+        lines.push('');
+      });
+      return lines.join('\n');
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+    }
+    function showResults() {
+      var t = tally();
+      var b = band(t.yes, t.unsure);
+      document.querySelector('[data-r-yes]').textContent = t.yes;
+      document.querySelector('[data-r-band]').textContent = b.title;
+      document.querySelector('[data-r-body]').textContent = b.body;
+
+      var gaps = '', shown = 0;
+      ['big', 'some'].forEach(function (level) {
+        questions().filter(function (q) { return answer(q) === level; }).forEach(function (q) {
+          if (shown >= 3) return;
+          shown++;
+          gaps += '<div class="g-item"><span class="g-tag g-' + level + '">' + (level === 'big' ? 'Big problem' : 'Sometimes') + '</span><div><p class="g-task">' + esc(q.getAttribute('data-title')) + '</p><p class="g-tool"><strong>What we could build:</strong> ' + esc(q.getAttribute('data-tool')) + '</p></div></div>';
+        });
+      });
+      document.querySelector('[data-r-gaps]').innerHTML = gaps;
+      document.querySelector('[data-r-gaps-wrap]').hidden = !gaps;
+
+      var res = document.getElementById('results');
+      res.hidden = false;
+      document.getElementById('form-card').hidden = true;
+      var head = document.querySelector('.save-header');
+      if (head) head.hidden = true;
+      res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      res.focus({ preventScroll: true });
+    }
+
+    function syncNotes() {
+      tally();
+      var f = notesField(document.querySelector('#hs-checklist-form form'));
+      if (f) f.value = buildText();
+    }
+    document.querySelectorAll('.q input').forEach(function (i) { i.addEventListener('change', syncNotes); });
+    var otherBox = document.getElementById('wf-other');
+    if (otherBox) otherBox.addEventListener('input', syncNotes);
+    tally();
+
+    // HubSpot classic form. Every answer is written into the form's hidden notes field
+    // so it lands on the contact.
+    function notesField(root) {
+      return root && root.querySelector ? root.querySelector('[name="any_additional_comments_or_a_testimonial"], [name="additional_information"], [name="message"]') : null;
+    }
+    function formRoot(inst) {
+      return (inst && inst[0]) || (inst && inst.querySelector ? inst : null) || document.querySelector('#hs-checklist-form form');
+    }
+    var HS_CSS = "\
+      .hs-form { font-family: 'Inter', Arial, Helvetica, sans-serif; }\
+      .hs-form fieldset { max-width: 100% !important; }\
+      .hs-form fieldset.form-columns-2 { display: flex; gap: 16px; }\
+      .hs-form fieldset.form-columns-2 > .hs-form-field { flex: 1; width: auto !important; }\
+      .hs-form-field { margin-bottom: 16px; }\
+      .hs-form-field > label { display: block; font-size: 14px; font-weight: 600; color: #333333; margin-bottom: 8px; }\
+      .hs-form-required { color: #b42318; margin-left: 2px; }\
+      .hs-input { width: 100% !important; padding: 14px 16px !important; background: #ffffff !important; border: 1px solid #c4c9d0 !important; border-radius: 8px !important; color: #333333 !important; font-size: 16px !important; font-family: 'Inter', Arial, Helvetica, sans-serif !important; box-sizing: border-box !important; -webkit-appearance: none; }\
+      .hs-input:focus { border-color: #f48021 !important; box-shadow: 0 0 0 3px rgba(244, 128, 33, 0.18) !important; outline: none !important; }\
+      .inputs-list { list-style: none; padding: 0; margin: 0; }\
+      .hs-form-checkbox label, .hs-form-booleancheckbox label { font-size: 14px; color: #333333; display: flex; align-items: flex-start; gap: 8px; }\
+      .hs-form-checkbox input, .hs-form-booleancheckbox input { accent-color: #f48021; width: 18px; height: 18px; }\
+      .hs-submit { margin-top: 8px; }\
+      .hs-button { width: 100% !important; padding: 18px !important; background: #f48021 !important; color: #32373c !important; font-size: 18px !important; font-weight: 700 !important; font-family: 'Inter', Arial, Helvetica, sans-serif !important; border: none !important; border-radius: 8px !important; cursor: pointer; }\
+      .hs-button:hover { background: #ff9440 !important; }\
+      .hs-error-msgs { list-style: none; padding: 0; margin: 4px 0 0; }\
+      .hs-error-msgs li label { font-size: 13px !important; color: #b42318 !important; font-weight: 500 !important; }\
+      .hs-input.error { border-color: #b42318 !important; }\
+      .legal-consent-container { font-size: 13px; color: #5a5f66; line-height: 1.5; }\
+      .legal-consent-container a { color: #a84e08; }\
+      .submitted-message { display: none; }\
+      @media (max-width: 480px) { .hs-form fieldset.form-columns-2 { flex-direction: column; gap: 0; } }\
+    ";
+    function createForm() {
+      if (!window.hbspt || !window.hbspt.forms) { setTimeout(createForm, 100); return; }
+      window.hbspt.forms.create({
+        portalId: cfg.portalId,
+        formId: cfg.formId,
+        region: 'na2',
+        target: '#hs-checklist-form',
+        css: HS_CSS,
+        onFormReady: function (inst) {
+          var f = notesField(formRoot(inst));
+          if (f) {
+            var w = f.closest('.hs-form-field');
+            if (w) w.style.display = 'none';
+            f.value = buildText();
+          }
+          (function label(n) {
+            var b = document.querySelector('#hs-checklist-form .hs-button');
+            if (b) { if (b.tagName === 'INPUT') b.value = 'Send My Answers to Sam'; else b.textContent = 'Send My Answers to Sam'; }
+            else if (n < 30) setTimeout(function () { label(n + 1); }, 100);
+          })(0);
+        },
+        onFormSubmit: function (inst) {
+          var root = formRoot(inst);
+          var f = notesField(root);
+          if (f) f.value = buildText();
+          // Hand the name and email to the booking page so Sam's calendar is prefilled.
+          // Kept in this browser tab only, never in a URL.
+          try {
+            var v = function (n) { var el = root && root.querySelector('[name="' + n + '"]'); return el ? el.value : ''; };
+            sessionStorage.setItem('archway2027Workflow', JSON.stringify({ firstname: v('firstname'), lastname: v('lastname'), email: v('email') }));
+          } catch (e) {}
+        },
+        onFormSubmitted: showResults
+      });
+    }
+    if (!document.querySelector('script[src*="js-na2.hsforms.net/forms/embed/v2.js"]')) {
+      var s = document.createElement('script');
+      s.src = 'https://js-na2.hsforms.net/forms/embed/v2.js';
+      s.charset = 'utf-8';
+      s.onload = createForm;
+      document.head.appendChild(s);
+    } else {
+      createForm();
+    }
+  })();
+</script>
+
+<style>
+  .checklist-hero {
+    background-color: var(--navy-deep);
+    background-image: url('/images/dark-bg.png');
+    background-size: cover;
+    background-position: center;
+    padding: 80px 24px 64px;
+    position: relative;
+  }
+  .checklist-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(29, 50, 70, 0.88);
+  }
+  .checklist-hero-inner {
+    max-width: 880px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .kicker {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--orange-on-dark);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 20px;
+  }
+  .checklist-hero h1 {
+    font-size: clamp(36px, 6vw, 56px);
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.08;
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+    text-wrap: balance;
+  }
+  .checklist-hero h1 .hl { color: var(--orange-on-dark); }
+  .hero-sub {
+    font-size: clamp(18px, 2.4vw, 22px);
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1.45;
+    margin-bottom: 20px;
+  }
+  .hero-intro {
+    font-size: 16px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.75);
+    max-width: 760px;
+    margin-bottom: 32px;
+  }
+  .hero-ctas { margin-bottom: 14px; }
+  .hero-cta-primary, .results-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--orange);
+    color: var(--charcoal);
+    padding: 18px 32px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 17px;
+    transition: background 0.2s;
+  }
+  .hero-cta-primary:hover, .results-cta:hover { background: #ff9440; }
+  .hero-meta {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+  }
+
+  .how-to-use { background: #ffffff; padding: 56px 24px 24px; }
+  .how-to-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    border: 1px solid rgba(244, 128, 33, 0.3);
+    border-radius: 12px;
+    padding: 28px 32px;
+    background: rgba(244, 128, 33, 0.04);
+  }
+  .how-label, .save-label, .results-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--orange-text);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+  }
+  .how-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+  }
+  .how-step { display: flex; gap: 12px; align-items: flex-start; }
+  .how-num {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    background: var(--orange);
+    color: var(--charcoal);
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .how-text strong { display: block; font-size: 15px; color: var(--charcoal); margin-bottom: 4px; }
+  .how-text p { font-size: 14px; color: var(--text-light); line-height: 1.5; margin: 0; }
+
+  .checklist-section { background: #ffffff; padding: 48px 24px; scroll-margin-top: 80px; }
+  .checklist-section.alt { background: var(--light-bg); }
+  .checklist-inner { max-width: 980px; margin: 0 auto; }
+  .section-header { margin-bottom: 24px; }
+  .section-pill {
+    display: inline-block;
+    background: var(--orange);
+    color: var(--charcoal);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+  .section-header h2 {
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+    color: var(--charcoal);
+    line-height: 1.2;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .section-sub { font-size: 16px; font-weight: 600; color: var(--orange-text); margin: 0; }
+
+  .checklist-items { display: flex; flex-direction: column; gap: 12px; }
+  .q {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 20px 24px;
+    background: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    transition: border-color 0.15s;
+  }
+  .q:has(input:checked) { border-color: rgba(244, 128, 33, 0.55); }
+  .q-num { font-size: 13px; font-weight: 700; color: #8a9099; align-self: start; padding-top: 2px; }
+  .q-content h3 { font-size: 16px; font-weight: 700; color: var(--charcoal); margin: 0 0 4px; line-height: 1.4; }
+  .q-content p { font-size: 14px; line-height: 1.6; color: var(--text-light); margin: 0; }
+  .q-answers { display: flex; gap: 6px; }
+  .ans { position: relative; cursor: pointer; }
+  .ans input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .ans span {
+    display: block;
+    padding: 9px 14px;
+    border: 1.5px solid #c4c9d0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--charcoal);
+    background: #ffffff;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .ans:hover span { border-color: var(--charcoal); }
+  .ans input:focus-visible + span { outline: 3px solid rgba(244, 128, 33, 0.45); outline-offset: 2px; }
+  .ans-big input:checked + span { background: #b42318; border-color: #b42318; color: #ffffff; }
+  .ans-unsure input:checked + span { background: #fff4e5; border-color: #a84e08; color: #7a3905; }
+  .ans-no input:checked + span { background: var(--charcoal); border-color: var(--charcoal); color: #ffffff; }
+  .section-tally { margin: 16px 0 0; font-size: 14px; font-weight: 600; color: var(--text-light); }
+
+  .save-section { background: var(--navy); padding: 72px 24px 80px; scroll-margin-top: 80px; }
+  .save-inner { max-width: 720px; margin: 0 auto; }
+  .save-header { text-align: center; margin-bottom: 28px; }
+  .save-section .save-label { color: var(--orange-on-dark); }
+  .save-header h2 { font-size: clamp(28px, 4vw, 38px); font-weight: 800; color: #ffffff; line-height: 1.2; margin-bottom: 14px; text-wrap: balance; }
+  .save-sub { font-size: 16px; line-height: 1.65; color: rgba(255, 255, 255, 0.82); margin: 0 0 14px; }
+  .save-progress { font-size: 14px; font-weight: 600; color: var(--orange-on-dark); margin: 0; }
+  .save-form-card { background: #ffffff; border-radius: 14px; padding: 32px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2); }
+  .save-trust { font-size: 13px; color: var(--text-light); text-align: center; margin: 16px 0 0; line-height: 1.5; }
+
+  .results { background: #ffffff; border-radius: 14px; padding: 40px 36px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2); outline: none; scroll-margin-top: 90px; }
+  .results-label { text-align: center; }
+  .results-score { text-align: center; line-height: 1; }
+  .results-num { font-size: 72px; font-weight: 800; color: var(--charcoal); }
+  .results-of { font-size: 24px; font-weight: 700; color: var(--text-light); margin-left: 8px; }
+  .results-score-sub { text-align: center; font-size: 14px; color: var(--text-light); margin: 8px 0 24px; }
+  .results-band { font-size: clamp(24px, 3.4vw, 30px); font-weight: 800; color: var(--charcoal); text-align: center; line-height: 1.25; margin-bottom: 12px; text-wrap: balance; }
+  .results-body { font-size: 16px; line-height: 1.65; color: var(--text); text-align: center; margin: 0 auto 24px; max-width: 560px; }
+  .results-cta { display: flex; justify-content: center; max-width: 360px; margin: 0 auto 32px; }
+  .results-sections { border-top: 1px solid var(--card-border); padding-top: 20px; margin-bottom: 28px; }
+  .results-sections :global(.r-row) { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--card-border); font-size: 15px; }
+  .results-sections :global(.r-name) { font-weight: 600; color: var(--charcoal); }
+  .results-sections :global(.r-count) { color: var(--text-light); }
+  .results-sections :global(.r-status) { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 50px; min-width: 128px; text-align: center; }
+  .results-sections :global(.r-in) { background: #e6f4ec; color: #1f7a4d; }
+  .results-sections :global(.r-a) { background: #fff4e5; color: #7a3905; }
+  .results-sections :global(.r-needs) { background: #fdecea; color: #b42318; }
+  .results-gaps h3 { font-size: 20px; font-weight: 800; color: var(--charcoal); margin-bottom: 4px; }
+  .results-gaps-sub { font-size: 14px; color: var(--text-light); margin: 0 0 16px; }
+  .results-gaps :global(.g-item) { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--border); }
+  .results-gaps :global(.g-task) { font-size: 15px; font-weight: 700; color: var(--charcoal); line-height: 1.45; margin: 0 0 4px; }
+  .results-gaps :global(.g-tool) { font-size: 15px; color: var(--text); line-height: 1.55; margin: 0; }
+  .results-gaps :global(.g-tag) { flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 4px; min-width: 92px; text-align: center; margin-top: 1px; }
+  .results-gaps :global(.g-big) { background: #fdecea; color: #b42318; }
+  .results-gaps :global(.g-some) { background: #fff4e5; color: #7a3905; }
+
+  @media (max-width: 720px) {
+    .q { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px; }
+    .q-num { display: none; }
+    .q-answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ans span { text-align: center; padding: 9px 6px; white-space: normal; }
+    .save-form-card, .results { padding: 24px 18px; }
+    .results-sections :global(.r-row) { grid-template-columns: 1fr auto; }
+    .results-sections :global(.r-status) { grid-column: 1 / -1; justify-self: start; min-width: 0; }
+  }
+  .results-gaps + .results-cta { margin-top: 28px; }
+  .other-label { display: block; font-size: 17px; font-weight: 700; color: var(--charcoal); margin-bottom: 10px; }
+  .other-input { width: 100%; box-sizing: border-box; padding: 14px 16px; font: inherit; font-size: 16px; color: var(--text); background: #ffffff; border: 1px solid #c4c9d0; border-radius: 8px; resize: vertical; }
+  .other-input:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(244, 128, 33, 0.18); }
+</style>
