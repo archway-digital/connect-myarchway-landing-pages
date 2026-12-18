@@ -1,0 +1,15 @@
+---
+import WrappedPage from '../../components/wrapped/WrappedPage.astro';
+import type { Wrapped } from '../../data/wrapped-2026/types';
+
+export function getStaticPaths() {
+  const files = import.meta.glob<{ default: Wrapped }>('../../data/wrapped-2026/*.ts', { eager: true });
+  return Object.entries(files)
+    .filter(([path]) => !path.endsWith('/types.ts'))
+    .map(([, mod]) => ({ params: { slug: mod.default.slug }, props: { data: mod.default } }));
+}
+
+const { data } = Astro.props;
+---
+
+<WrappedPage data={data} />

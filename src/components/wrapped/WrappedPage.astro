@@ -1,0 +1,533 @@
+---
+/**
+ * 2026 Year in Review page. One layout for every client: the data file decides
+ * which chapters appear, this file decides how everything looks.
+ * Do not fork this per client. Change it here and every page follows.
+ */
+import { CHAPTERS, type Wrapped, type Stat } from '../../data/wrapped-2026/types';
+
+interface Props {
+  data: Wrapped;
+}
+
+const { data } = Astro.props;
+
+const toNum = (v: string) => {
+  const m = v.replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+  if (!m) return 0;
+  let n = parseFloat(m[0]);
+  if (/k$/i.test(v.trim())) n *= 1_000;
+  if (/m$/i.test(v.trim())) n *= 1_000_000;
+  return n;
+};
+const THEMES = ['dark', 'ember', 'dark', 'cream'] as const;
+
+// A search scene with only one number, followed by a traffic list, becomes the
+// traffic chapter's big number so the same figure is not shown twice in a row.
+const view: any = { ...data };
+if (view.search && view.traffic && !view.search.stats && !view.search.subhead && !view.search.bars) {
+  view.traffic = { ...view.traffic, headline: view.search.headline, hero: view.search.hero, subhead: view.traffic.subhead ?? view.traffic.headline };
+  delete view.search;
+}
+// Zero values and one-item bar charts add nothing to a highlights page.
+const clean = (d: any) => ({
+  ...d,
+  stats: d.stats?.filter((s: Stat) => toNum(s.value) !== 0),
+  bars: d.bars && d.bars.length > 1 ? d.bars : undefined,
+});
+
+const chapters = CHAPTERS.filter((c) => view[c.key]).map((c, i) => {
+  const d = clean(view[c.key]);
+  const compact = !d.stats?.length && !d.bars && !d.quotes && !d.topPost && !d.posts;
+  return { ...c, n: String(i + 1).padStart(2, '0'), theme: THEMES[i % THEMES.length], d, compact };
+});
+
+const barWidth = (s: Stat, all: Stat[]) => {
+  const max = Math.max(...all.map((b) => toNum(b.value)), 1);
+  return Math.max(2, (toNum(s.value) / max) * 100);
+};
+
+// Archway Digital team headshots (public/images/wrapped-team), three rows of six.
+// The photos are plain color crops; .team img gives them one warm tint to match the page.
+const team = Array.from({ length: 18 }, (_, i) => `/images/wrapped-team/team-${String(i + 1).padStart(2, '0')}.jpg`);
+const teamRows = [team.slice(0, 6), team.slice(6, 12), team.slice(12)];
+
+const title = `${data.client} · Your 2026 Year in Review · Archway`;
+const description = `${data.client}: a look back at your 2026 with Archway.`;
+const video = data.video ?? {};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to your highlights</a>
+
+  <header class="top">
+    <div class="lockup">
+      <img src="/images/archway-logo-white.png" alt="Archway" width="104" height="36" />
+      <span class="lockup-rule" aria-hidden="true"></span>
+      <span class="lockup-text">Year in Review</span>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="dots" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Prepared for {data.client}</p>
+        <h1 class="hero-title">
+          <span class="hero-lead">Let’s look back on your</span>
+          <span class="hero-year">2026<span class="star" aria-hidden="true">★</span></span>
+        </h1>
+        <p class="hero-intro">{data.intro}</p>
+        <ul class="hl" aria-label="Your year at a glance">
+          {data.highlights.map((h) => (
+            <li class="hl-item">
+              <span class="hl-val" data-count={h.value}>{h.value}</span>
+              <span class="hl-label">{h.label}</span>
+            </li>
+          ))}
+        </ul>
+        <a class="cue" href="#main">
+          Scroll for your highlights
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v16m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="hero-media">
+        <div class="phone">
+          {video.src ? (
+            <video controls playsinline preload="metadata" poster={video.poster} aria-label={`${data.client} 2026 year in review video`}>
+              <source src={video.src} />
+            </video>
+          ) : video.embed ? (
+            <iframe src={video.embed} title={`${data.client} 2026 year in review video`} allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+          ) : (
+            <div class="phone-ph">
+              <div class="dots dots--phone" aria-hidden="true"></div>
+              <div class="glow glow--phone" aria-hidden="true"></div>
+              <p class="ph-lead">Let’s look back on your</p>
+              <p class="ph-year">2026<span class="star" aria-hidden="true">★</span></p>
+              <span class="ph-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+              </span>
+              <p class="ph-note">Your video is on its way</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main">
+    {chapters.map((c) => (
+      <section class={`ch ch--${c.theme}${c.compact ? ' ch--compact' : ''}`} id={c.key} aria-labelledby={`${c.key}-h`}>
+        {c.theme === 'dark' && <div class="dots" aria-hidden="true"></div>}
+        <div class="ch-inner">
+          <header class="ch-head reveal">
+            <p class="ch-kicker"><span class="ch-num">{c.n}</span>{c.label}</p>
+            <h2 class="ch-title" id={`${c.key}-h`}>{c.d.headline}</h2>
+          </header>
+
+          {c.d.hero && (
+            <div class="big reveal">
+              <span class="big-val" data-count={c.d.hero.value}>{c.d.hero.value}</span>
+              <span class="big-label">{c.d.hero.label}</span>
+            </div>
+          )}
+
+          {c.key === 'blog' && c.d.topPost && (
+            <div class="feature reveal">
+              <p class="feature-tag">Most-read post · {c.d.topPost.views} views</p>
+              <h3 class="feature-title">{c.d.topPost.title}</h3>
+            </div>
+          )}
+
+          {c.d.subhead && <h3 class="ch-sub reveal">{c.d.subhead}</h3>}
+
+          {c.d.stats?.length > 0 && (
+            <ul class={`grid grid--${Math.min(c.d.stats.length, 4)} reveal`}>
+              {c.d.stats.map((s: Stat) => (
+                <li class="tile">
+                  <span class="tile-val" data-count={s.value}>{s.value}</span>
+                  <span class="tile-label">{s.label}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {c.d.bars && (
+            <ol class="bars reveal">
+              {c.d.bars.map((b: Stat) => (
+                <li class="bar">
+                  <div class="bar-top">
+                    <span class="bar-label">{b.label}</span>
+                    <span class="bar-val" data-count={b.value}>{b.value}</span>
+                  </div>
+                  <div class="bar-track"><span class="bar-fill" style={`--w:${barWidth(b, c.d.bars)}%`}></span></div>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {c.key === 'reviews' && c.d.quotes && (
+            <ul class={`quotes quotes--${c.d.quotes.length % 2 === 0 ? 2 : Math.min(c.d.quotes.length, 3)} reveal`}>
+              {c.d.quotes.map((q: { quote: string; author: string }) => (
+                <li class="quote">
+                  <span class="quote-mark" aria-hidden="true">“</span>
+                  <blockquote>{q.quote}</blockquote>
+                  <p class="quote-by">{q.author} <span>· Google review</span></p>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {c.key === 'topPosts' && (
+            <>
+              <ol class="chart reveal">
+                {c.d.posts.map((p: any, i: number) => (
+                  <li class="chart-row">
+                    <span class="chart-rank">{i + 1}</span>
+                    <div class="chart-body">
+                      {p.network && <span class="chart-net">{p.network}</span>}
+                      <p class="chart-text">“{p.text}”</p>
+                    </div>
+                    <p class="chart-meta"><strong>{p.clicks}</strong> clicks<br /><strong>{p.reactions}</strong> reactions</p>
+                  </li>
+                ))}
+              </ol>
+              {c.d.topPost && (
+                <div class="spot reveal">
+                  <h3 class="spot-kicker">And your top post of the year.</h3>
+                  {c.d.topPost.meta && <p class="spot-meta">{c.d.topPost.meta}</p>}
+                  <p class="spot-text">“{c.d.topPost.text}”</p>
+                  <div class="spot-nums">
+                    <span><strong data-count={c.d.topPost.clicks}>{c.d.topPost.clicks}</strong> clicks</span>
+                    <span><strong data-count={c.d.topPost.reactions}>{c.d.topPost.reactions}</strong> reactions</span>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {c.d.note && <p class="note">{c.d.note}</p>}
+        </div>
+      </section>
+    ))}
+
+    <!-- CLOSING -->
+    <section class="end" aria-labelledby="end-h">
+      <div class="dots" aria-hidden="true"></div>
+      <div class="glow glow--end" aria-hidden="true"></div>
+      <div class="end-inner reveal">
+        <p class="end-thanks">Thank you for trusting us with your year.</p>
+        <div class="team" role="img" aria-label="Photos of the Archway Digital team">
+          {teamRows.map((row) => (
+            <ul class="team-row" aria-hidden="true">
+              {row.map((src) => <li><img src={src} alt="" width="80" height="80" loading="lazy" decoding="async" /></li>)}
+            </ul>
+          ))}
+        </div>
+        <p class="end-sub">Here’s to an even bigger year.</p>
+        <h2 class="end-title" id="end-h">See you in 2027<span class="star" aria-hidden="true">★</span></h2>
+        <p class="end-sign">Your Archway Digital Team</p>
+        <a class="end-cta" href="https://connect.myarchway.com/">Plan your 2027 with us</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>© 2026 Archway · <a href="https://myarchway.com">myarchway.com</a></p>
+  </footer>
+
+  <script is:inline type="text/javascript" id="hs-script-loader" async defer src="//js-na2.hs-scripts.com/6869933.js"></script>
+  <script>
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const animate = (el: HTMLElement) => {
+      const final = el.dataset.count ?? el.textContent ?? '';
+      const m = final.match(/^([^\d]*)([\d,]*\.?\d+)(.*)$/);
+      if (!m || reduce) { el.textContent = final; return; }
+      const [, pre, num, post] = m;
+      const target = parseFloat(num.replace(/,/g, ''));
+      const decimals = (num.split('.')[1] || '').length;
+      const commas = num.includes(',');
+      const fmt = (v: number) => {
+        const s = v.toFixed(decimals);
+        return commas ? Number(s).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : s;
+      };
+      const dur = 1400;
+      const t0 = performance.now();
+      const tick = (t: number) => {
+        const p = Math.min(1, (t - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        el.textContent = p < 1 ? pre + fmt(target * e) + post : final;
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const el = en.target as HTMLElement;
+        el.classList.add('in');
+        el.querySelectorAll<HTMLElement>('[data-count]').forEach(animate);
+        if (el.matches('[data-count]')) animate(el);
+        io.unobserve(el);
+      });
+    }, { threshold: 0.2 });
+
+    if (reduce) {
+      document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+    } else {
+      document.querySelectorAll('.reveal, .hl').forEach((el) => io.observe(el));
+    }
+  </script>
+</body>
+</html>
+
+<style is:global>
+  :root {
+    --ink: #0b0908;
+    --ink-2: #161210;
+    --ember: #ff6b1a;
+    --amber: #ffb03a;
+    --copper: #c4632f;
+    --cream: #f6eee3;
+    --paper: #fbf7f1;
+    --on-dark: #f7efe5;
+    --on-dark-2: rgba(247, 239, 229, 0.68);
+    --on-ember: #160b04;
+    --on-cream: #17100b;
+    --cream-accent: #b23c0a;
+    --radius: 22px;
+    --pad: clamp(1.25rem, 5vw, 4rem);
+    --max: 1200px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--ink);
+    color: var(--on-dark);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  ul, ol { list-style: none; }
+
+  .skip { position: absolute; left: -9999px; top: 0; background: var(--ember); color: var(--on-ember); padding: .6rem 1rem; z-index: 50; border-radius: 0 0 8px 0; font-weight: 600; }
+  .skip:focus { left: 0; }
+  :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+  /* textures */
+  .dots {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1.1px, transparent 1.6px);
+    background-size: 13px 13px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 15%, transparent 75%);
+            mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 15%, transparent 75%);
+  }
+  .glow {
+    position: absolute; pointer-events: none;
+    left: 50%; bottom: -30%; width: 110vmax; height: 80vmax; transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(196, 99, 47, 0.42), rgba(196, 99, 47, 0.12) 45%, transparent 75%);
+  }
+  .star { color: var(--ember); font-size: .28em; vertical-align: top; margin-left: .04em; display: inline-block; line-height: 1; }
+
+  /* top bar */
+  .top { position: absolute; top: 0; left: 0; right: 0; z-index: 5; padding: 1.5rem var(--pad); }
+  .lockup { display: flex; align-items: center; gap: .9rem; max-width: var(--max); margin: 0 auto; }
+  .lockup img { width: 104px; height: auto; }
+  .lockup-rule { width: 1px; height: 26px; background: rgba(255, 255, 255, 0.35); }
+  .lockup-text { font-weight: 500; font-size: .95rem; letter-spacing: .01em; }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; min-height: 100svh; display: flex; align-items: center; padding: 7rem var(--pad) 4rem; }
+  .hero-inner { position: relative; width: 100%; max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .eyebrow { display: inline-block; font-size: .8rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--amber); margin-bottom: 1.25rem; }
+  .hero-title { display: flex; flex-direction: column; line-height: .9; }
+  .hero-lead { font-size: clamp(1.6rem, 3.4vw, 2.6rem); font-weight: 500; letter-spacing: -.02em; margin-bottom: .35em; line-height: 1.1; }
+  .hero-year { font-size: clamp(6rem, 17vw, 13.5rem); font-weight: 600; letter-spacing: -.06em; }
+  .hero-intro { margin-top: 1.75rem; max-width: 36rem; font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: var(--on-dark-2); }
+  .hl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2.25rem; max-width: 40rem; }
+  .hl-item { border-top: 2px solid var(--ember); padding-top: .8rem; }
+  .hl-val { display: block; font-size: clamp(1.6rem, 2.8vw, 2.3rem); font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .hl-label { display: block; font-size: .85rem; color: var(--on-dark-2); margin-top: .3rem; line-height: 1.35; }
+  .cue { display: inline-flex; align-items: center; gap: .5rem; margin-top: 2.5rem; font-size: .8rem; letter-spacing: .3em; text-transform: uppercase; text-decoration: none; color: var(--on-dark-2); }
+  .cue:hover { color: var(--on-dark); }
+  .cue svg { animation: nudge 2s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateY(4px); } }
+
+  .hero-media { display: flex; justify-content: center; }
+  .phone {
+    position: relative; width: 100%; max-width: 360px; aspect-ratio: 9 / 16; max-height: 78svh;
+    border-radius: 28px; overflow: hidden; background: #000;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 30px 80px -20px rgba(255, 107, 26, 0.35), 0 40px 120px rgba(0, 0, 0, 0.6);
+  }
+  .phone video, .phone iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+  .phone-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem; background: #050404; }
+  .dots--phone { background-size: 9px 9px; }
+  .glow--phone { bottom: -20%; width: 160%; height: 70%; }
+  .ph-lead { position: relative; font-size: 1.05rem; font-weight: 500; }
+  .ph-year { position: relative; font-size: 5.2rem; font-weight: 600; letter-spacing: -.06em; line-height: 1; }
+  .ph-play { position: relative; margin-top: 1.5rem; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); padding-left: 4px; }
+  .ph-note { position: relative; margin-top: 1.25rem; font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--on-dark-2); }
+
+  /* chapters */
+  .ch { position: relative; overflow: hidden; padding: clamp(5rem, 12vh, 8rem) var(--pad); min-height: 88svh; display: flex; align-items: center; }
+  .ch--compact { min-height: auto; padding-block: clamp(4rem, 9vh, 6rem); }
+  .ch-inner { position: relative; width: 100%; max-width: var(--max); margin: 0 auto; }
+  .ch--dark { background: var(--ink); color: var(--on-dark); }
+  .ch--dark + .ch--dark { background: var(--ink-2); }
+  .ch--ember { background: linear-gradient(155deg, #ff8a2a 0%, var(--ember) 40%, #d9481a 100%); color: var(--on-ember); }
+  .ch--cream { background: var(--cream); color: var(--on-cream); }
+
+  .ch-kicker { display: flex; align-items: center; gap: .85rem; font-size: .8rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 1.1rem; }
+  .ch-num { display: inline-grid; place-items: center; min-width: 2.4rem; height: 2.4rem; padding: 0 .5rem; border-radius: 999px; border: 1.5px solid currentColor; letter-spacing: 0; font-size: .85rem; }
+  .ch--dark .ch-kicker { color: var(--amber); }
+  .ch--cream .ch-kicker { color: var(--cream-accent); }
+  .ch-title { font-size: clamp(2rem, 4.6vw, 3.75rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; max-width: 20ch; }
+
+  .big { margin-top: clamp(2rem, 5vh, 3.5rem); display: flex; flex-direction: column; }
+  .big-val { font-size: clamp(4.5rem, 15vw, 11.5rem); font-weight: 800; letter-spacing: -.06em; line-height: .88; font-variant-numeric: tabular-nums; }
+  .ch--dark .big-val { background: linear-gradient(180deg, #fff 30%, #ffc89a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .big-label { margin-top: .9rem; font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 500; max-width: 34ch; opacity: .85; }
+
+  .ch-sub { margin-top: clamp(3rem, 7vh, 4.5rem); font-size: clamp(1.3rem, 2.4vw, 1.9rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+
+  .grid { display: grid; gap: 1rem; margin-top: 1.5rem; }
+  .grid--1 { grid-template-columns: minmax(0, 1fr); max-width: 22rem; }
+  .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 44rem; }
+  .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tile { border-radius: var(--radius); padding: 1.5rem 1.4rem 1.4rem; display: flex; flex-direction: column; gap: .5rem; }
+  .ch--dark .tile { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  .ch--ember .tile { background: rgba(22, 11, 4, 0.1); box-shadow: inset 0 0 0 1px rgba(22, 11, 4, 0.16); }
+  .ch--cream .tile { background: var(--paper); box-shadow: inset 0 0 0 1px rgba(23, 16, 11, 0.1); }
+  .tile-val { font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .tile-label { font-size: .95rem; font-weight: 500; opacity: .8; line-height: 1.35; }
+
+  .bars { margin-top: 1.75rem; display: flex; flex-direction: column; gap: 1.25rem; max-width: 52rem; }
+  .bar-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .5rem; }
+  .bar-label { font-weight: 600; font-size: clamp(1rem, 1.5vw, 1.15rem); }
+  .bar-val { font-weight: 800; font-size: clamp(1.4rem, 2.4vw, 1.9rem); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .bar-track { height: 14px; border-radius: 999px; overflow: hidden; }
+  .bar-fill { display: block; height: 100%; width: var(--w); border-radius: inherit; transform-origin: left; transition: transform 1.2s cubic-bezier(.2, .8, .2, 1); }
+  .js .reveal:not(.in) .bar-fill { transform: scaleX(0); }
+  .ch--dark .bar-track { background: rgba(255, 255, 255, 0.08); }
+  .ch--dark .bar-fill { background: linear-gradient(90deg, var(--copper), var(--ember) 60%, var(--amber)); }
+  .ch--ember .bar-track { background: rgba(22, 11, 4, 0.12); }
+  .ch--ember .bar-fill { background: var(--on-ember); }
+  .ch--cream .bar-track { background: rgba(23, 16, 11, 0.08); }
+  .ch--cream .bar-fill { background: linear-gradient(90deg, var(--cream-accent), var(--ember)); }
+
+  .feature { margin-top: 2.5rem; max-width: 44rem; border-radius: var(--radius); padding: 1.75rem 1.75rem 1.9rem; }
+  .ch--dark .feature { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+  .ch--ember .feature { background: var(--on-ember); color: var(--on-dark); }
+  .ch--cream .feature { background: var(--on-cream); color: var(--on-dark); }
+  .feature-tag { font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--amber); margin-bottom: .7rem; }
+  .feature-title { font-size: clamp(1.35rem, 2.4vw, 1.85rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+
+  .quotes { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .quotes--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 56rem; }
+  .quotes--1 { grid-template-columns: minmax(0, 1fr); max-width: 40rem; }
+  .quote { position: relative; border-radius: var(--radius); padding: 2.6rem 1.6rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+  .ch--dark .quote { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  .ch--ember .quote { background: rgba(22, 11, 4, 0.1); }
+  .ch--cream .quote { background: var(--paper); box-shadow: inset 0 0 0 1px rgba(23, 16, 11, 0.1); }
+  .quote-mark { position: absolute; top: .35rem; left: 1.3rem; font-size: 4rem; font-weight: 800; line-height: 1; color: var(--ember); }
+  .ch--ember .quote-mark { color: var(--on-ember); }
+  .quote blockquote { font-size: 1.15rem; font-weight: 600; line-height: 1.4; letter-spacing: -.01em; flex: 1; }
+  .quote-by { font-size: .9rem; font-weight: 600; }
+  .quote-by span { font-weight: 400; opacity: .7; }
+
+  .chart { margin-top: 2.25rem; display: flex; flex-direction: column; }
+  .chart-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: 1.25rem; align-items: center; padding: 1.15rem 0; border-top: 1px solid currentColor; border-color: rgba(127, 127, 127, 0.3); }
+  .chart-row:last-child { border-bottom: 1px solid rgba(127, 127, 127, 0.3); }
+  .chart-rank { font-size: clamp(2.4rem, 4.5vw, 3.6rem); font-weight: 800; letter-spacing: -.05em; line-height: 1; }
+  .ch--dark .chart-rank { color: var(--ember); }
+  .ch--cream .chart-rank { color: var(--cream-accent); }
+  .chart-row:first-child .chart-rank { font-size: clamp(3rem, 6vw, 4.6rem); }
+  .chart-net { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-bottom: .2rem; }
+  .chart-text { font-size: clamp(1.02rem, 1.6vw, 1.25rem); font-weight: 600; line-height: 1.35; }
+  .chart-meta { text-align: right; font-size: .85rem; line-height: 1.45; opacity: .85; white-space: nowrap; }
+  .chart-meta strong { font-size: 1.05rem; font-weight: 800; }
+
+  .spot { margin-top: 3rem; border-radius: calc(var(--radius) + 6px); padding: clamp(1.75rem, 4vw, 3rem); background: linear-gradient(150deg, #ff8a2a, var(--ember) 45%, #c43a14); color: var(--on-ember); }
+  .ch--ember .spot { background: var(--on-ember); color: var(--on-dark); }
+  .spot-kicker { font-size: .85rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+  .spot-meta { margin-top: .4rem; font-size: .9rem; opacity: .8; }
+  .spot-text { margin-top: 1rem; font-size: clamp(1.6rem, 3.6vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; max-width: 26ch; }
+  .spot-nums { margin-top: 1.5rem; display: flex; gap: 2rem; flex-wrap: wrap; font-weight: 500; }
+  .spot-nums strong { font-size: 2.2rem; font-weight: 800; letter-spacing: -.04em; margin-right: .3rem; }
+
+  .note { margin-top: 2rem; font-size: .85rem; opacity: .7; }
+
+  /* closing */
+  .end { position: relative; overflow: hidden; background: var(--ink); text-align: center; padding: clamp(6rem, 14vh, 9rem) var(--pad); min-height: 90svh; display: flex; align-items: center; justify-content: center; }
+  .glow--end { bottom: -45%; }
+  .end-inner { position: relative; max-width: 52rem; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+  .end-thanks { font-size: clamp(1.4rem, 2.8vw, 2.1rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; max-width: 24ch; }
+  .team { display: flex; flex-direction: column; align-items: center; gap: .75rem; margin: 2.75rem 0; }
+  .team-row { display: flex; justify-content: center; gap: .75rem; }
+  .team img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; background: var(--ink-2); box-shadow: 0 0 0 2px rgba(255, 107, 26, 0.55); filter: grayscale(1) sepia(.6) saturate(1.7) hue-rotate(-10deg) contrast(1.05) brightness(.92); transition: filter .35s ease; }
+  .team img:hover { filter: none; }
+  .end-sub { color: var(--on-dark-2); font-size: 1.1rem; }
+  .end-title { margin-top: .5rem; font-size: clamp(3.2rem, 10vw, 7.5rem); font-weight: 700; letter-spacing: -.055em; line-height: .95; }
+  .end-sign { margin-top: 1.25rem; font-size: .8rem; letter-spacing: .3em; text-transform: uppercase; color: var(--on-dark-2); }
+  .end-cta { margin-top: 2.5rem; display: inline-block; padding: 1rem 1.75rem; border-radius: 999px; background: var(--ember); color: var(--on-ember); font-weight: 700; text-decoration: none; transition: background .2s; }
+  .end-cta:hover { background: var(--amber); }
+
+  .foot { background: var(--ink); border-top: 1px solid rgba(255, 255, 255, 0.08); padding: 1.5rem var(--pad); text-align: center; font-size: .85rem; color: var(--on-dark-2); }
+  .foot a { color: var(--on-dark); }
+
+  /* reveal */
+  .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
+  .js .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .js .reveal { opacity: 1; transform: none; transition: none; }
+    .cue svg { animation: none; }
+    .bar-fill { transition: none; }
+  }
+
+  /* responsive */
+  @media (max-width: 960px) {
+    .hero { padding-top: 6rem; min-height: auto; }
+    .hero-inner { grid-template-columns: minmax(0, 1fr); }
+    .hero-media { order: 2; }
+    .phone { max-width: 320px; max-height: none; }
+    .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .quotes { grid-template-columns: minmax(0, 1fr); }
+    .ch { min-height: auto; }
+  }
+  @media (max-width: 560px) {
+    .hl { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .grid--2, .grid--3, .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid--3 .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .chart-row { grid-template-columns: 2.75rem minmax(0, 1fr); }
+    .chart-meta { grid-column: 2; text-align: left; white-space: normal; }
+    .chart-meta br { display: none; }
+    .chart-meta strong + * { margin-left: .2rem; }
+    .team, .team-row { gap: .45rem; }
+    .team img { width: 46px; height: 46px; box-shadow: 0 0 0 1.5px rgba(255, 107, 26, 0.55); }
+  }
+</style>
