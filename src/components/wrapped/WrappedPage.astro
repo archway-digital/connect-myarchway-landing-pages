@@ -54,7 +54,11 @@ const teamRows = [team.slice(0, 6), team.slice(6, 12), team.slice(12)];
 
 const title = `${data.client} · Your 2026 Year in Review · Archway`;
 const description = `${data.client}: a look back at your 2026 with Archway.`;
+// Until a client's own video is ready, every page plays this placeholder.
+const PLACEHOLDER_VIDEO = '/videos/2026-wrapped/arroyo-south-bay.mp4';
 const video = data.video ?? {};
+const videoSrc = video.src || (video.embed ? undefined : PLACEHOLDER_VIDEO);
+const videoLabel = `${data.client} 2026 year in review video`;
 ---
 
 <!DOCTYPE html>
@@ -109,29 +113,34 @@ const video = data.video ?? {};
       </div>
 
       <div class="hero-media">
-        <div class="phone">
-          {video.src ? (
-            <video controls playsinline preload="metadata" poster={video.poster} aria-label={`${data.client} 2026 year in review video`}>
-              <source src={video.src} />
-            </video>
-          ) : video.embed ? (
-            <iframe src={video.embed} title={`${data.client} 2026 year in review video`} allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-          ) : (
-            <div class="phone-ph">
-              <div class="dots dots--phone" aria-hidden="true"></div>
-              <div class="glow glow--phone" aria-hidden="true"></div>
-              <p class="ph-lead">Let’s look back on your</p>
-              <p class="ph-year">2026<span class="star" aria-hidden="true">★</span></p>
-              <span class="ph-play" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
-              </span>
-              <p class="ph-note">Your video is on its way</p>
-            </div>
-          )}
-        </div>
+        <button type="button" class="phone" data-video-open aria-haspopup="dialog" aria-label={`Play ${videoLabel}`}>
+          <span class="phone-ph">
+            <span class="dots dots--phone" aria-hidden="true"></span>
+            <span class="glow glow--phone" aria-hidden="true"></span>
+            <span class="ph-lead">Let’s look back on your</span>
+            <span class="ph-year">2026<span class="star" aria-hidden="true">★</span></span>
+            <span class="ph-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="38" height="38"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+            </span>
+            <span class="ph-note">Press play to watch</span>
+          </span>
+        </button>
       </div>
     </div>
   </section>
+
+  <dialog class="vmodal" id="video-modal" aria-label={videoLabel}>
+    <button type="button" class="vmodal-x" data-video-close aria-label="Close video">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+    <div class="vmodal-box">
+      {videoSrc ? (
+        <video class="vmodal-media" controls playsinline preload="none" poster={video.poster} data-src={videoSrc}></video>
+      ) : (
+        <iframe class="vmodal-media vmodal-media--embed" data-src={video.embed} title={videoLabel} allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      )}
+    </div>
+  </dialog>
 
   <main id="main">
     {chapters.map((c) => (
@@ -258,6 +267,29 @@ const video = data.video ?? {};
   <script>
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // Video pop-out: open centered over a dimmed page, close with the X, Esc or a click outside.
+    const modal = document.getElementById('video-modal') as HTMLDialogElement | null;
+    const media = modal?.querySelector<HTMLVideoElement | HTMLIFrameElement>('.vmodal-media');
+    const opener = document.querySelector<HTMLButtonElement>('[data-video-open]');
+    if (modal && media && opener) {
+      const open = () => {
+        if (!media.getAttribute('src')) media.setAttribute('src', media.dataset.src || '');
+        modal.showModal();
+        document.documentElement.classList.add('vmodal-open');
+        if (media instanceof HTMLVideoElement) media.play().catch(() => {});
+      };
+      const close = () => modal.open && modal.close();
+      opener.addEventListener('click', open);
+      modal.querySelector('[data-video-close]')?.addEventListener('click', close);
+      modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+      modal.addEventListener('close', () => {
+        document.documentElement.classList.remove('vmodal-open');
+        if (media instanceof HTMLVideoElement) media.pause();
+        else media.removeAttribute('src');
+        opener.focus();
+      });
+    }
+
     const animate = (el: HTMLElement) => {
       const final = el.dataset.count ?? el.textContent ?? '';
       const m = final.match(/^([^\d]*)([\d,]*\.?\d+)(.*)$/);
@@ -383,13 +415,34 @@ const video = data.video ?? {};
     border-radius: 28px; overflow: hidden; background: #000;
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 30px 80px -20px rgba(255, 107, 26, 0.35), 0 40px 120px rgba(0, 0, 0, 0.6);
   }
-  .phone video, .phone iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+  button.phone { display: block; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; text-align: center; transition: transform .25s ease, box-shadow .25s ease; }
+  button.phone:hover { transform: translateY(-3px); }
+  button.phone:hover .ph-play { background: rgba(255, 255, 255, 0.24); transform: scale(1.06); }
+  .phone-ph > span:not(.ph-play) { display: block; }
+  .ph-play { transition: background .2s, transform .2s; }
+
+  /* video pop-out */
+  .vmodal { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100%; height: 100%; overflow: hidden; color: var(--on-dark); }
+  .vmodal[open] { display: grid; place-items: center; }
+  .vmodal::backdrop { background: rgba(10, 8, 7, 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .vmodal-box { position: relative; display: grid; place-items: center; padding: 4.5rem 1rem 1.5rem; width: 100%; height: 100%; pointer-events: none; }
+  .vmodal-media { pointer-events: auto; display: block; max-width: min(92vw, 960px); max-height: calc(100svh - 7rem); width: auto; height: auto; border-radius: 18px; background: #000; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12); }
+  .vmodal-media--embed { width: min(92vw, calc((100svh - 7rem) * 9 / 16)); aspect-ratio: 9 / 16; border: 0; }
+  .vmodal-x { position: fixed; top: max(1rem, env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right)); z-index: 2; width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .2s; }
+  .vmodal-x:hover { background: var(--ember); box-shadow: none; }
+  html.vmodal-open { overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .vmodal[open] .vmodal-media { animation: vpop .35s cubic-bezier(.2, .8, .2, 1); }
+    .vmodal[open]::backdrop { animation: vfade .3s ease; }
+  }
+  @keyframes vpop { from { opacity: 0; transform: scale(.94); } }
+  @keyframes vfade { from { opacity: 0; } }
   .phone-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem; background: #050404; }
   .dots--phone { background-size: 9px 9px; }
   .glow--phone { bottom: -20%; width: 160%; height: 70%; }
   .ph-lead { position: relative; font-size: 1.05rem; font-weight: 500; }
   .ph-year { position: relative; font-size: 5.2rem; font-weight: 600; letter-spacing: -.06em; line-height: 1; }
-  .ph-play { position: relative; margin-top: 1.5rem; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); padding-left: 4px; }
+  .ph-play { position: relative; margin-top: 1.5rem; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; color: var(--ember); background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); padding-left: 4px; }
   .ph-note { position: relative; margin-top: 1.25rem; font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--on-dark-2); }
 
   /* chapters */
