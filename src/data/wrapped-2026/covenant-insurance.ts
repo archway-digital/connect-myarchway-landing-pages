@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '38', label: 'New Google reviews since September' },
     { value: '8.7K', label: 'Times your social posts were seen since September' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/covenant-insurance.mp4' },
 
   gbp: {
     headline: 'People looked you up on Google.',

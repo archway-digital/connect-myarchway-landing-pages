@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '39', label: 'People reached out' },
     { value: '266.5K', label: 'Times you showed up in Google search' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/arroyo-south-bay.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

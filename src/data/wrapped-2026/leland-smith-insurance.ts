@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '33', label: 'People reached out' },
     { value: '405.3K', label: 'Times you showed up in Google search' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/leland-smith-insurance.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

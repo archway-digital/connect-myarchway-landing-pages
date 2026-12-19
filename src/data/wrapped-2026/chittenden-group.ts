@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '16', label: 'People reached out' },
     { value: '39.4K', label: 'Times you showed up in Google search' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/chittenden-group.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

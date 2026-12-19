@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '3', label: 'People asked you for a quote' },
     { value: '1,201', label: 'Visits from search engines' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/charniak-insurance.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

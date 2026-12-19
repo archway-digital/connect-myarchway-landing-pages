@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '27,652', label: 'Visits from search engines' },
     { value: '12,938', label: 'Typed your address or used a bookmark' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/alder-law-za-lawyers.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

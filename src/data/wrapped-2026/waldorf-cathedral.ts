@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '6,926', label: 'Different people' },
     { value: '2,029', label: 'Visits from search engines' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/waldorf-cathedral.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '7,839', label: 'Times your social posts were seen' },
     { value: '679', label: 'Likes and reactions' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/sbs.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

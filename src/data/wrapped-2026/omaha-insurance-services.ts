@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '92', label: 'People reached out' },
     { value: '1.5M', label: 'Times you showed up in Google search' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/omaha-insurance-services.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

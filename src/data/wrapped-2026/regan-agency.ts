@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '9', label: 'People reached out' },
     { value: '1,341', label: 'Times your social posts were seen' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/regan-agency.mp4' },
 
   website: {
     headline: 'People found their way to your website.',

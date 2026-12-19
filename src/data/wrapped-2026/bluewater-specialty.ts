@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '313', label: 'Visits from search engines' },
     { value: '649', label: 'Typed your address or used a bookmark' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/bluewater-specialty.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

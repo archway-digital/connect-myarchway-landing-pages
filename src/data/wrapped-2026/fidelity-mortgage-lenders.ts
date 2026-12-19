@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '1.05M', label: 'Times you showed up in Google search' },
     { value: '12,158', label: 'Google Business Profile views' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/fidelity-mortgage-lenders.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

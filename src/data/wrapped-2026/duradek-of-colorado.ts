@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '27', label: 'People reached out' },
     { value: '142.6K', label: 'Times you showed up in Google search' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/duradek-of-colorado.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

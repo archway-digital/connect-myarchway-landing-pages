@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '41.5K', label: 'Times you showed up in Google search' },
     { value: '9,519', label: 'Google Business Profile views' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/haymond-insurance.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

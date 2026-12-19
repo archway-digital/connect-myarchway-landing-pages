@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '12', label: 'People reached out' },
     { value: '3,598', label: 'Visits from search engines' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/berger-briggs-insurance.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

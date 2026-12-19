@@ -13,7 +13,7 @@ const data: Wrapped = {
     { value: '26.3K', label: 'Times you showed up in Google search' },
     { value: '14.1K', label: 'Times your social posts were seen' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/lantern-financial.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

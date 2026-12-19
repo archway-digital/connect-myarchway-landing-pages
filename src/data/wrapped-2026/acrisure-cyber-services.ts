@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '1,278', label: 'Visits from search engines' },
     { value: '91.9K', label: 'Times your social posts were seen' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/acrisure-cyber-services.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

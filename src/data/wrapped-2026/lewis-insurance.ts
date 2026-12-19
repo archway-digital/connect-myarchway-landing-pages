@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '4', label: 'People asked you for a quote' },
     { value: '873', label: 'Visits from search engines' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/lewis-insurance.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '1,120', label: 'Visits from search engines' },
     { value: '1,125', label: 'Typed your address or used a bookmark' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/jwp-corp.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

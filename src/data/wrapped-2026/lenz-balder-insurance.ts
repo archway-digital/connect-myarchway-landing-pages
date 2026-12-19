@@ -12,7 +12,7 @@ const data: Wrapped = {
     { value: '15', label: 'People asked you for a quote' },
     { value: '1,837', label: 'Visits that came from Google search results' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/lenz-balder-insurance.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

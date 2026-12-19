@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '71.7K', label: 'Times you showed up in Google search' },
     { value: '7,380', label: 'Times your social posts were seen' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/bickerstaff-insurance.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

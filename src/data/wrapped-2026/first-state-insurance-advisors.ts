@@ -11,7 +11,7 @@ const data: Wrapped = {
     { value: '4', label: 'Businesses asked for a quote' },
     { value: '228', label: 'Visits from search engines' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/first-state-insurance-advisors.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',

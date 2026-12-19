@@ -12,7 +12,7 @@ const data: Wrapped = {
     { value: '82.4K', label: 'Times you showed up in Google search' },
     { value: '206.9K', label: 'Times your social posts were seen' },
   ],
-  video: {},
+  video: { src: '/videos/2026-wrapped/stable-rock.mp4' },
 
   website: {
     headline: 'Your website was busy this year.',
